@@ -1717,59 +1717,82 @@
     </div>
    </nav>
    
-  <!-- KOD BAHARU: Tetingkap Setup Profil Sekolah & Penjana Pautan Khas (?id=...) -->
-   <div id="modal-setup-sekolah" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center z-[95] hidden p-3 md:p-4">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden border-t-8 border-indigo-600 fade-in">
+ <!-- KOD BAHARU: Tetingkap Pengesahan Lesen Rasmi, Profil Sekolah & Penjana Pautan Khas (?id=...) -->
+   <div id="modal-setup-sekolah" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md flex items-center justify-center z-[95] hidden p-3 md:p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden border-t-8 border-amber-500 fade-in">
      
      <!-- Kepala Modal -->
-     <div class="px-5 py-4 bg-gradient-to-r from-indigo-950 to-indigo-800 text-white flex items-center justify-between gap-3 shrink-0">
+     <div class="px-5 py-4 bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-900 text-white flex items-center justify-between gap-3 shrink-0 border-b border-amber-400/40">
       <div class="flex items-center gap-3 min-w-0">
-       <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 shrink-0">
-        <i class="fa-solid fa-school-flag text-lg"></i>
+       <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-amber-300 shrink-0 shadow-inner">
+        <i class="fa-solid fa-key text-lg"></i>
        </div>
        <div class="min-w-0">
-        <h3 class="text-sm md:text-base font-black uppercase tracking-wider truncate">Tetapan Profil &amp; Pangkalan Data Sekolah</h3>
-        <p class="text-[10px] md:text-xs text-indigo-200 font-semibold truncate">Data setiap sekolah diasingkan 100% mengikut Google Sheet masing-masing</p>
+        <h3 class="text-sm md:text-base font-black uppercase tracking-wider truncate text-amber-300">Pengaktifan Lesen &amp; Pangkalan Data Sekolah</h3>
+        <p class="text-[10px] md:text-xs text-indigo-100 font-semibold truncate">Setiap 1 Kod Lesen Rasmi dikunci khas untuk 1 Sekolah &amp; 1 Google Sheet sahaja</p>
        </div>
       </div>
-      <button type="button" onclick="tutupModalSetupSekolah()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0" aria-label="Tutup">
+      <button id="btn-x-setup-sekolah" type="button" onclick="tutupModalSetupSekolah()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 hidden" aria-label="Tutup">
        <i class="fa-solid fa-xmark"></i>
       </button>
      </div>
 
      <!-- Badan Modal (Boleh Skrol) -->
-     <div class="p-4 md:p-6 overflow-y-auto space-y-5 flex-1" style="scrollbar-width: thin;">
+     <div class="p-4 md:p-6 overflow-y-auto space-y-4 flex-1" style="scrollbar-width: thin;">
+
+      <!-- Kotak Mesej Sekatan / Amaran Lesen -->
+      <div id="setup-amaran-lesen" class="hidden bg-rose-50 border-2 border-rose-300 text-rose-900 px-4 py-3 rounded-xl text-xs font-bold flex items-start gap-2.5 shadow-sm">
+       <i class="fa-solid fa-shield-halved text-rose-600 text-base mt-0.5 shrink-0"></i>
+       <span id="teks-amaran-lesen" class="leading-relaxed">Sila masukkan Kod Lesen Rasmi sekolah untuk mengaktifkan sistem.</span>
+      </div>
+
+      <!-- Langkah 1: Kod Lesen Rasmi Sekolah -->
+      <div class="bg-gradient-to-r from-amber-50/90 to-yellow-50/80 p-4 rounded-xl border-2 border-amber-300/80 space-y-2.5 shadow-sm">
+       <div class="flex flex-wrap items-center justify-between gap-2">
+        <label class="text-xs font-black text-amber-950 uppercase tracking-wider flex items-center gap-1.5">
+         <i class="fa-solid fa-crown text-amber-600"></i> 1. Kod Lesen Rasmi Sekolah (<span class="text-rose-600">Wajib</span>)
+        </label>
+        <span id="badge-status-lesen" class="px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900 border border-amber-400 text-[9.5px] font-black uppercase tracking-wider">
+         <i class="fa-solid fa-lock mr-1"></i>Belum Disahkan
+        </span>
+       </div>
+       <input type="text" id="setup-kod-lesen" placeholder="Cth: SJB-2027-001" class="w-full px-3.5 py-2.5 border-2 border-amber-300 rounded-xl text-[16px] md:text-sm font-black tracking-widest text-indigo-950 uppercase bg-white outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500">
+       <p class="text-[10px] font-semibold text-amber-900 leading-relaxed">
+        <i class="fa-solid fa-shield-check mr-1 text-amber-700"></i>Masukkan <strong>Kod Lesen Rasmi</strong> yang dibekalkan oleh pembangun. Kod ini akan mengunci nama sekolah secara automatik dan tidak boleh dikongsi dengan Google Sheet sekolah lain.
+       </p>
+      </div>
       
-      <!-- Langkah 1: URL Google Apps Script -->
+      <!-- Langkah 2: URL Google Apps Script -->
       <div class="bg-indigo-50/80 p-4 rounded-xl border border-indigo-200 space-y-2.5">
        <div class="flex flex-wrap items-center justify-between gap-2">
         <label class="text-xs font-black text-indigo-950 uppercase tracking-wider flex items-center gap-1.5">
-         <i class="fa-solid fa-link text-indigo-600"></i> 1. URL Web App Google Apps Script (<span class="text-rose-600">Wajib</span>)
+         <i class="fa-solid fa-link text-indigo-600"></i> 2. URL Web App Google Apps Script (<span class="text-rose-600">Wajib</span>)
         </label>
         <button type="button" onclick="tarikProfilDariUrlInput()" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm transition-all flex items-center gap-1.5">
-         <i class="fa-solid fa-cloud-arrow-down"></i> Tarik Profil Sedia Ada
+         <i class="fa-solid fa-magnifying-glass-check"></i> Semak Lesen &amp; Tarik Profil
         </button>
        </div>
        <input type="url" id="setup-script-url" oninput="kemaskiniPratontonLinkSetup()" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3.5 py-2.5 border-2 border-indigo-200 rounded-xl text-[16px] md:text-xs font-bold text-gray-800 bg-white outline-none focus:ring-2 focus:ring-indigo-400 focus:border-indigo-500">
        <p class="text-[10px] font-semibold text-indigo-800 leading-relaxed">
-        <i class="fa-solid fa-circle-info mr-1"></i>Tampal <strong>Web App URL</strong> (berakhir dengan <code>/exec</code>) daripada menu <em>Extensions &gt; Apps Script &gt; Deploy</em> di dalam Google Sheet sekolah anda. Jika Sheet sudah pernah diisi, klik <strong>Tarik Profil Sedia Ada</strong>.
+        <i class="fa-solid fa-circle-info mr-1"></i>Tampal <strong>Web App URL</strong> (berakhir dengan <code>/exec</code>) daripada menu <em>Extensions &gt; Apps Script &gt; Deploy</em> di dalam Google Sheet sekolah anda, kemudian klik <strong>Semak Lesen &amp; Tarik Profil</strong>.
        </p>
       </div>
 
-      <!-- Langkah 2: Identiti Sekolah & Pentadbir Cetakan Rasmi -->
+      <!-- Langkah 3: Identiti Sekolah (Dikunci Mengikut Lesen) & Pentadbir Cetakan Rasmi -->
       <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3.5">
-       <h4 class="text-xs font-black text-gray-800 uppercase tracking-wider border-b border-gray-200 pb-2 flex items-center gap-1.5">
-        <i class="fa-solid fa-id-card text-amber-600"></i> 2. Identiti Sekolah &amp; Tandatangan Cetakan Rasmi A4
+       <h4 class="text-xs font-black text-gray-800 uppercase tracking-wider border-b border-gray-200 pb-2 flex items-center justify-between gap-1.5 flex-wrap">
+        <span class="flex items-center gap-1.5"><i class="fa-solid fa-id-card text-amber-600"></i> 3. Identiti Sekolah &amp; Tandatangan Cetakan Rasmi A4</span>
+        <span class="text-[9px] font-extrabold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-200"><i class="fa-solid fa-lock mr-1"></i>Nama Sekolah Dikunci Ikut Lesen</span>
        </h4>
 
        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div>
-         <label class="block text-[10px] font-extrabold text-gray-600 uppercase mb-1">Nama Ringkas Sekolah (Header &amp; TV Live)</label>
-         <input type="text" id="setup-nama-ringkas" placeholder="Cth: SK SERI BESTARI" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-[16px] md:text-xs font-bold text-gray-800 uppercase bg-white outline-none focus:ring-2 focus:ring-indigo-300">
+         <label class="block text-[10px] font-extrabold text-gray-600 uppercase mb-1">Nama Ringkas Sekolah (<i class="fa-solid fa-lock text-amber-600"></i> Auto Lesen)</label>
+         <input type="text" id="setup-nama-ringkas" readonly placeholder="Auto-isi selepas Kod Lesen disahkan" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-[16px] md:text-xs font-black text-slate-700 uppercase bg-slate-200/70 cursor-not-allowed outline-none">
         </div>
         <div>
-         <label class="block text-[10px] font-extrabold text-gray-600 uppercase mb-1">Nama Penuh Sekolah (Kepala Surat PDF)</label>
-         <input type="text" id="setup-nama-penuh" placeholder="Cth: SEKOLAH KEBANGSAAN SERI BESTARI" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-[16px] md:text-xs font-bold text-gray-800 uppercase bg-white outline-none focus:ring-2 focus:ring-indigo-300">
+         <label class="block text-[10px] font-extrabold text-gray-600 uppercase mb-1">Nama Penuh Sekolah (<i class="fa-solid fa-lock text-amber-600"></i> Auto Lesen)</label>
+         <input type="text" id="setup-nama-penuh" readonly placeholder="Auto-isi selepas Kod Lesen disahkan" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-[16px] md:text-xs font-black text-slate-700 uppercase bg-slate-200/70 cursor-not-allowed outline-none">
         </div>
        </div>
 
@@ -1797,10 +1820,10 @@
        </div>
       </div>
 
-      <!-- Langkah 3: Penjana Pautan Khas Sekolah (?id=...) -->
+      <!-- Langkah 4: Penjana Pautan Khas Sekolah (?id=...) — Hanya Muncul Selepas Lesen Sah -->
       <div id="kotak-link-sekolah-unik" class="bg-emerald-50/90 p-4 rounded-xl border border-emerald-200 space-y-2 hidden">
        <label class="text-xs font-black text-emerald-950 uppercase tracking-wider flex items-center gap-1.5">
-        <i class="fa-solid fa-share-nodes text-emerald-600"></i> 3. Pautan Khas Sekolah Anda (Kongsi Ke WhatsApp Guru &amp; TV Bilik Guru)
+        <i class="fa-solid fa-share-nodes text-emerald-600"></i> 4. Pautan Khas Sekolah Anda (Kongsi Ke WhatsApp Guru &amp; TV Bilik Guru)
        </label>
        <div class="flex flex-col sm:flex-row gap-2">
         <input type="text" id="output-link-sekolah" readonly class="flex-1 px-3 py-2 bg-white border border-emerald-300 rounded-lg text-xs font-bold text-emerald-900 outline-none select-all">
@@ -1809,7 +1832,7 @@
         </button>
        </div>
        <p class="text-[10px] font-semibold text-emerald-800 leading-snug">
-        Apabila guru atau TV pintar membuka pautan khas di atas, sistem terus bersambung ke Google Sheet sekolah ini secara automatik tanpa perlu setup semula.
+        Apabila guru atau TV pintar sekolah anda membuka pautan khas di atas, sistem mengesahkan lesen di belakang tabir dan terus memaparkan jadual sekolah anda tanpa perlu menaip Kod Lesen semula.
        </p>
       </div>
 
@@ -1818,14 +1841,14 @@
      <!-- Kaki Modal (Butang Tindakan) -->
      <div class="px-5 py-3.5 bg-gray-100 border-t border-gray-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
       <button type="button" onclick="resetKeSekolahBaharu()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-extrabold uppercase tracking-wider transition-all flex items-center gap-1.5">
-       <i class="fa-solid fa-plus-circle"></i> Setup Sekolah Baharu
+       <i class="fa-solid fa-rotate-left"></i> Tukar / Reset Lesen
       </button>
       <div class="flex items-center gap-2 ml-auto">
-       <button type="button" onclick="tutupModalSetupSekolah()" class="px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold uppercase tracking-wider transition-colors">
+       <button id="btn-batal-setup-sekolah" type="button" onclick="tutupModalSetupSekolah()" class="px-4 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold uppercase tracking-wider transition-colors hidden">
         Tutup
        </button>
-       <button type="button" onclick="simpanTetapanSetupSekolah()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2">
-        <i class="fa-solid fa-floppy-disk"></i> Simpan &amp; Aktifkan
+       <button type="button" onclick="simpanTetapanSetupSekolah()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-700 hover:from-blue-950 hover:to-indigo-800 text-amber-300 border border-amber-400/50 text-xs font-black uppercase tracking-wider shadow-md hover:shadow-lg transition-all flex items-center gap-2">
+        <i class="fa-solid fa-shield-check"></i> Sahkan Lesen &amp; Aktifkan
        </button>
       </div>
      </div>
@@ -1873,11 +1896,17 @@
       guruBesar: { ...window.profilSekolah.guruBesar }
     };
 
-    window.dapatkanNamaSekolahRingkas = function() {
-      return String((window.profilSekolah && window.profilSekolah.namaRingkas) || 'SEKOLAH KEBANGSAAN CONTOH').trim();
+   window.dapatkanNamaSekolahRingkas = function() {
+      if (window.lesenSekolahAktif && window.lesenSekolahAktif.namaRingkas) {
+        return String(window.lesenSekolahAktif.namaRingkas).trim().toUpperCase();
+      }
+      return String((window.profilSekolah && window.profilSekolah.namaRingkas) || 'BELUM DIAKTIFKAN').trim();
     };
 
     window.dapatkanNamaSekolahPenuh = function() {
+      if (window.lesenSekolahAktif && (window.lesenSekolahAktif.namaPenuh || window.lesenSekolahAktif.namaRingkas)) {
+        return String(window.lesenSekolahAktif.namaPenuh || window.lesenSekolahAktif.namaRingkas).trim().toUpperCase();
+      }
       return String((window.profilSekolah && window.profilSekolah.namaPenuh) || window.dapatkanNamaSekolahRingkas()).trim().toUpperCase();
     };
 
@@ -1896,6 +1925,12 @@
         if (dataBaru.pkJawatan) window.profilSekolah.pkKurikulum.jabatan = String(dataBaru.pkJawatan).trim();
         if (dataBaru.gbNama) window.profilSekolah.guruBesar.nama = String(dataBaru.gbNama).trim().toUpperCase();
         if (dataBaru.gbJawatan) window.profilSekolah.guruBesar.jabatan = String(dataBaru.gbJawatan).trim();
+      }
+
+      // KUNCI MUTLAK NAMA SEKOLAH MENGIKUT PELAYAN LESEN (Abaikan cubaan tukar nama di dalam Google Sheet pembeli)
+      if (window.lesenSekolahAktif && window.lesenSekolahAktif.namaRingkas) {
+        window.profilSekolah.namaRingkas = String(window.lesenSekolahAktif.namaRingkas).trim().toUpperCase();
+        window.profilSekolah.namaPenuh = String(window.lesenSekolahAktif.namaPenuh || window.lesenSekolahAktif.namaRingkas).trim().toUpperCase();
       }
 
       signatureData.pkKurikulum = { ...window.profilSekolah.pkKurikulum };
@@ -2226,14 +2261,40 @@
       return `${tarikh}|${masa}|${kelas}`.toLowerCase();
     }
 
-   // KOD BAHARU: Pembolehubah Induk Dinamik & Enjin Pengasingan Multi-Sekolah (?id=...)
+  // =========================================================================
+   // KOD BAHARU: ENJIN KUNCI LESEN BERPUSAT & PENGASINGAN MULTI-SEKOLAH
+   // WAJIB TAMPAL WEB APP URL (/exec) DARI SHEET 'KAWALAN LESEN PEMBELI' ANDA DI BAWAH:
+   // =========================================================================
+    const LICENSE_SERVER_URL = "https://script.google.com/macros/s/AKfycbx7_kSA9tqToDGeNA41OzsLaB-zyPsWyYUA6I6ddXKPaVdXICDX7ONw8R8N5kQfh7H9pg/exec";
+
     let SCRIPT_URL = "";
     window.kodUnikSekolahAktif = "BELUM_DISET";
+    window.statusLesenDisahkan = false;
+    window.lesenSekolahAktif = null;
+
+    // Pendinding Interaksi Global: Halang sebarang klik/akses di belakang tabir selagi lesen belum sah
+    document.addEventListener('click', function(e) {
+      if (window.statusLesenDisahkan) return;
+      const modal = document.getElementById('modal-setup-sekolah');
+      const toast = document.getElementById('toast');
+      if (modal && modal.contains(e.target)) return;
+      if (toast && toast.contains(e.target)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (modal && modal.classList.contains('hidden')) {
+        window.bukaModalSetupSekolah();
+      }
+      showToast('Sistem dikunci! Sila sahkan Kod Lesen Rasmi sekolah terlebih dahulu.', 'error');
+    }, true);
+
+    window.adalahPelayanLesenSedia = function() {
+      const u = String(LICENSE_SERVER_URL || '').trim();
+      return Boolean(u && u.startsWith('https://script.google.com/') && u.includes('/exec'));
+    };
 
     window.ekstrakIdScript = function(inputUrlAtauId) {
       const teks = String(inputUrlAtauId || '').trim();
       if (!teks) return '';
-      // Sokong kedua-dua URL Gmail biasa & Google Workspace (/macros/s/ID/exec)
       const padananUrl = teks.match(/\/s\/([a-zA-Z0-9_-]{20,})(?:\/|\?|$)/);
       if (padananUrl) return padananUrl[1];
       if (/^[a-zA-Z0-9_-]{25,}$/.test(teks)) return teks;
@@ -2259,6 +2320,123 @@
       if (!id) return '';
       const pangkalUrl = window.location.href.split('?')[0].split('#')[0];
       return `${pangkalUrl}?id=${encodeURIComponent(id)}`;
+    };
+
+    window.paparAmaranLesenModal = function(mesej = '') {
+      const kotak = document.getElementById('setup-amaran-lesen');
+      const teks = document.getElementById('teks-amaran-lesen');
+      if (!kotak || !teks) return;
+      if (mesej) {
+        teks.textContent = mesej;
+        kotak.classList.remove('hidden');
+      } else {
+        kotak.classList.add('hidden');
+      }
+    };
+
+    window.kemaskiniVisualStatusLesenModal = function() {
+      const badge = document.getElementById('badge-status-lesen');
+      const btnX = document.getElementById('btn-x-setup-sekolah');
+      const btnBatal = document.getElementById('btn-batal-setup-sekolah');
+      const kotakLink = document.getElementById('kotak-link-sekolah-unik');
+      const outLink = document.getElementById('output-link-sekolah');
+
+      if (window.statusLesenDisahkan && window.lesenSekolahAktif) {
+        if (badge) {
+          badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-400 text-[9.5px] font-black uppercase tracking-wider";
+          badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Lesen Aktif &amp; Terikat`;
+        }
+        if (btnX) btnX.classList.remove('hidden');
+        if (btnBatal) btnBatal.classList.remove('hidden');
+        const pautanKhas = window.janaPautanKhasSekolah(SCRIPT_URL);
+        if (kotakLink && outLink && pautanKhas) {
+          outLink.value = pautanKhas;
+          kotakLink.classList.remove('hidden');
+        }
+      } else {
+        if (badge) {
+          badge.className = "px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900 border border-amber-400 text-[9.5px] font-black uppercase tracking-wider";
+          badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Belum Disahkan`;
+        }
+        if (btnX) btnX.classList.add('hidden');
+        if (btnBatal) btnBatal.classList.add('hidden');
+        if (kotakLink) kotakLink.classList.add('hidden');
+        if (outLink) outLink.value = '';
+      }
+    };
+
+    window.sahkanDanIkatLesen = async function(kodLesen, scriptId, mod = 'ikat') {
+      if (!window.adalahPelayanLesenSedia()) {
+        return {
+          status: 'ralat',
+          message: 'Pelayan Lesen belum ditetapkan! Sila masukkan LICENSE_SERVER_URL di dalam kod index.html terlebih dahulu.'
+        };
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const q = `action=verifyAndBind&mod=${encodeURIComponent(mod)}&kod_lesen=${encodeURIComponent(kodLesen)}&script_id=${encodeURIComponent(scriptId || '')}&_ts=${Date.now()}`;
+        const res = await fetch(`${LICENSE_SERVER_URL}?${q}`, {
+          method: 'GET',
+          cache: 'no-store',
+          redirect: 'follow',
+          signal: controller.signal
+        });
+        return await res.json();
+      } catch (err) {
+        return { status: 'ralat', message: 'Gagal menghubungi Pelayan Lesen. Sila semak sambungan internet.' };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    window.semakLesenIkutScriptId = async function(scriptId) {
+      if (!window.adalahPelayanLesenSedia()) {
+        return { sah: false, ditolakServer: true, mesej: 'Pelayan Lesen belum ditetapkan dalam kod sistem (LICENSE_SERVER_URL).' };
+      }
+      if (!scriptId || scriptId === 'BELUM_DISET') {
+        return { sah: false, ditolakServer: true, mesej: 'Sila masukkan Kod Lesen Rasmi & URL Google Sheet sekolah.' };
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const url = `${LICENSE_SERVER_URL}?action=checkByScriptId&script_id=${encodeURIComponent(scriptId)}&_ts=${Date.now()}`;
+        const res = await fetch(url, { method: 'GET', cache: 'no-store', redirect: 'follow', signal: controller.signal });
+        const json = await res.json();
+        if (json && json.status === 'berjaya' && json.data) {
+          return { sah: true, lesen: json.data };
+        }
+        return {
+          sah: false,
+          ditolakServer: true,
+          mesej: (json && json.message) ? json.message : 'Pangkalan data ini tidak mempunyai Lesen Rasmi yang aktif.'
+        };
+      } catch (err) {
+        return { sah: false, ditolakServer: false, ralatRangkaian: true, mesej: 'Sambungan ke Pelayan Lesen terganggu.' };
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    window.kunciSistemKeranaLesen = function(mesejRalat) {
+      try {
+        if (window.kodUnikSekolahAktif && window.kodUnikSekolahAktif !== 'BELUM_DISET') {
+          localStorage.removeItem(window.dapatkanKunciStoran('lesenSahCache'));
+        }
+      } catch (_) {}
+
+      window.statusLesenDisahkan = false;
+      window.lesenSekolahAktif = null;
+      window.bersihkanMemoriSkrinSemasa();
+
+      window.profilSekolah.namaRingkas = 'LESEN BELUM AKTIF';
+      window.profilSekolah.namaPenuh = 'LESEN BELUM AKTIF';
+      window.kemaskiniPaparanProfilSekolah();
+      kemaskiniStatusSyncUI('blocked', 'Lesen Disekat');
+
+      window.bukaModalSetupSekolah();
+      window.paparAmaranLesenModal(mesejRalat || 'Akses dikunci: Sila masukkan Kod Lesen Rasmi yang sah.');
+      showToast(mesejRalat || 'Akses dikunci! Lesen tidak sah atau telah disekat.', 'error');
     };
 
     window.bersihkanMemoriSkrinSemasa = function() {
@@ -2308,25 +2486,39 @@
             if (urlKemas) window.history.replaceState(null, '', urlKemas);
           }
 
-          // Muat profil sekolah dari cache peranti dengan pantas (0ms) sebelum Google Sheet menjawab
-          const cacheProfil = localStorage.getItem(window.dapatkanKunciStoran('profilSekolahCache'));
-          if (cacheProfil) {
-            const pObj = JSON.parse(cacheProfil);
-            if (pObj && typeof window.kemaskiniPaparanProfilSekolah === 'function') {
-              window.kemaskiniPaparanProfilSekolah({
-                namaRingkas: pObj.namaRingkas,
-                namaPenuh: pObj.namaPenuh,
-                logoUrl: pObj.logoUrl,
-                pkNama: pObj.pkKurikulum ? pObj.pkKurikulum.nama : pObj.pkNama,
-                pkJawatan: pObj.pkKurikulum ? pObj.pkKurikulum.jabatan : pObj.pkJawatan,
-                gbNama: pObj.guruBesar ? pObj.guruBesar.nama : pObj.gbNama,
-                gbJawatan: pObj.guruBesar ? pObj.guruBesar.jabatan : pObj.gbJawatan
-              });
+          // Semak cache lesen yang pernah disahkan bagi peranti ini (sah sementara menunggu semakan live di latar belakang)
+          const rawLesenCache = localStorage.getItem(window.dapatkanKunciStoran('lesenSahCache'));
+          if (rawLesenCache) {
+            const objL = JSON.parse(rawLesenCache);
+            const umurCacheMs = Date.now() - (objL.disahkanPada || 0);
+            if (objL && objL.scriptIdTerikat === idAktif && objL.statusLesen === 'AKTIF' && umurCacheMs < 7 * 24 * 60 * 60 * 1000) {
+              window.statusLesenDisahkan = true;
+              window.lesenSekolahAktif = objL;
+            }
+          }
+
+          if (window.statusLesenDisahkan) {
+            const cacheProfil = localStorage.getItem(window.dapatkanKunciStoran('profilSekolahCache'));
+            if (cacheProfil) {
+              const pObj = JSON.parse(cacheProfil);
+              if (pObj && typeof window.kemaskiniPaparanProfilSekolah === 'function') {
+                window.kemaskiniPaparanProfilSekolah({
+                  logoUrl: pObj.logoUrl,
+                  pkNama: pObj.pkKurikulum ? pObj.pkKurikulum.nama : pObj.pkNama,
+                  pkJawatan: pObj.pkKurikulum ? pObj.pkKurikulum.jabatan : pObj.pkJawatan,
+                  gbNama: pObj.guruBesar ? pObj.guruBesar.nama : pObj.gbNama,
+                  gbJawatan: pObj.guruBesar ? pObj.guruBesar.jabatan : pObj.gbJawatan
+                });
+              }
+            } else {
+              window.kemaskiniPaparanProfilSekolah();
             }
           }
         } else {
           window.kodUnikSekolahAktif = "BELUM_DISET";
           SCRIPT_URL = "";
+          window.statusLesenDisahkan = false;
+          window.lesenSekolahAktif = null;
         }
       } catch (err) {
         console.warn('Ralat inisialisasi sambungan sekolah:', err);
@@ -2342,32 +2534,21 @@
     };
 
     window.kemaskiniPratontonLinkSetup = function() {
-      const inpUrl = document.getElementById('setup-script-url');
-      const kotakLink = document.getElementById('kotak-link-sekolah-unik');
-      const outLink = document.getElementById('output-link-sekolah');
-      if (!inpUrl || !kotakLink || !outLink) return;
-
-      const pautanKhas = window.janaPautanKhasSekolah(inpUrl.value);
-      if (pautanKhas) {
-        outLink.value = pautanKhas;
-        kotakLink.classList.remove('hidden');
-      } else {
-        outLink.value = '';
-        kotakLink.classList.add('hidden');
-      }
+      window.kemaskiniVisualStatusLesenModal();
     };
 
     window.bukaModalSetupSekolah = function() {
       const modal = document.getElementById('modal-setup-sekolah');
       if (!modal) return;
 
-      // Tutup sidebar di telefon jika sedang terbuka
       if (window.innerWidth < 768) {
         const sidebar = document.getElementById('main-sidebar');
         if (sidebar && !sidebar.classList.contains('w-0')) toggleSidebar();
       }
 
       const p = window.profilSekolah || {};
+      const l = window.lesenSekolahAktif || null;
+      const elKodLesen = document.getElementById('setup-kod-lesen');
       const elUrl = document.getElementById('setup-script-url');
       const elRingkas = document.getElementById('setup-nama-ringkas');
       const elPenuh = document.getElementById('setup-nama-penuh');
@@ -2377,66 +2558,97 @@
       const elGbNama = document.getElementById('setup-gb-nama');
       const elGbJawatan = document.getElementById('setup-gb-jawatan');
 
+      if (elKodLesen && l && l.kodLesen) elKodLesen.value = l.kodLesen;
       if (elUrl) elUrl.value = SCRIPT_URL || '';
-      if (elRingkas) elRingkas.value = (p.namaRingkas && p.namaRingkas !== 'SEKOLAH KEBANGSAAN CONTOH') ? p.namaRingkas : '';
-      if (elPenuh) elPenuh.value = (p.namaPenuh && p.namaPenuh !== 'SEKOLAH KEBANGSAAN CONTOH') ? p.namaPenuh : '';
+      if (elRingkas) elRingkas.value = (l && l.namaRingkas) ? l.namaRingkas : '';
+      if (elPenuh) elPenuh.value = (l && (l.namaPenuh || l.namaRingkas)) ? (l.namaPenuh || l.namaRingkas) : '';
       if (elLogo) elLogo.value = (p.logoUrl && p.logoUrl !== LOGO_LALAI_SEKOLAH) ? p.logoUrl : '';
       if (elPkNama) elPkNama.value = (p.pkKurikulum && p.pkKurikulum.nama !== 'NAMA PENOLONG KANAN KURIKULUM') ? p.pkKurikulum.nama : '';
       if (elPkJawatan) elPkJawatan.value = (p.pkKurikulum && p.pkKurikulum.jabatan) ? p.pkKurikulum.jabatan : 'Penolong Kanan Kurikulum';
       if (elGbNama) elGbNama.value = (p.guruBesar && p.guruBesar.nama !== 'NAMA GURU BESAR') ? p.guruBesar.nama : '';
       if (elGbJawatan) elGbJawatan.value = (p.guruBesar && p.guruBesar.jabatan) ? p.guruBesar.jabatan : 'Guru Besar';
 
+      if (window.statusLesenDisahkan) {
+        window.paparAmaranLesenModal('');
+      }
       window.kemaskiniLogoPratontonSetup();
-      window.kemaskiniPratontonLinkSetup();
+      window.kemaskiniVisualStatusLesenModal();
       modal.classList.remove('hidden');
     };
 
     window.tutupModalSetupSekolah = function() {
+      if (!window.statusLesenDisahkan) {
+        showToast('Sila sahkan Kod Lesen Rasmi sekolah terlebih dahulu untuk menggunakan sistem!', 'error');
+        return;
+      }
       const modal = document.getElementById('modal-setup-sekolah');
       if (modal) modal.classList.add('hidden');
     };
 
     window.tarikProfilDariUrlInput = async function() {
+      const kodLesen = (document.getElementById('setup-kod-lesen').value || '').trim().toUpperCase();
       const elUrl = document.getElementById('setup-script-url');
       const teksUrl = elUrl ? elUrl.value.trim() : '';
+
+      if (!kodLesen) {
+        showToast('Sila isi Kod Lesen Rasmi di Langkah 1 terlebih dahulu!', 'error');
+        document.getElementById('setup-kod-lesen').focus();
+        return;
+      }
       if (teksUrl.includes('/projects/') || teksUrl.includes('/edit')) {
         showToast('Itu pautan Editor Skrip! Sila klik Deploy > New deployment dan salin Web App URL yang berakhir dengan /exec.', 'error');
         return;
       }
+      const idUji = window.ekstrakIdScript(teksUrl);
       const urlSah = window.binaUrlScriptDariId(teksUrl);
-      if (!urlSah) {
-        showToast('Sila tampal Web App URL Google Apps Script yang sah (/exec) dahulu!', 'error');
+      if (!idUji || !urlSah) {
+        showToast('Sila tampal Web App URL Google Apps Script yang sah (/exec) di Langkah 2 dahulu!', 'error');
         return;
       }
 
-      showLoading('Menyemak & menarik profil dari Google Sheet...');
+      showLoading('Menyemak kesahihan Kod Lesen & menarik profil sekolah...');
+      const semakLesen = await window.sahkanDanIkatLesen(kodLesen, idUji, 'semak');
+      if (!semakLesen || semakLesen.status !== 'berjaya' || !semakLesen.data) {
+        hideLoading();
+        const msgRalat = (semakLesen && semakLesen.message) ? semakLesen.message : 'Kod Lesen tidak sah!';
+        window.paparAmaranLesenModal(msgRalat);
+        showToast(msgRalat, 'error');
+        return;
+      }
+
+      window.paparAmaranLesenModal('');
+      document.getElementById('setup-nama-ringkas').value = semakLesen.data.namaRingkas || '';
+      document.getElementById('setup-nama-penuh').value = semakLesen.data.namaPenuh || semakLesen.data.namaRingkas || '';
+
       try {
         const res = await fetch(`${urlSah}?action=readProfilSekolah&_ts=${Date.now()}`, { method: 'GET', cache: 'no-store', redirect: 'follow' });
         const json = await res.json();
         hideLoading();
         if (json && json.status === 'berjaya' && json.data && json.data.profil) {
           const pr = json.data.profil;
-          document.getElementById('setup-nama-ringkas').value = pr.namaRingkas || '';
-          document.getElementById('setup-nama-penuh').value = pr.namaPenuh || '';
           document.getElementById('setup-logo-url').value = pr.logoUrl || '';
-          document.getElementById('setup-pk-nama').value = pr.pkNama || '';
+          document.getElementById('setup-pk-nama').value = (pr.pkNama && pr.pkNama !== 'NAMA PENOLONG KANAN KURIKULUM') ? pr.pkNama : '';
           document.getElementById('setup-pk-jawatan').value = pr.pkJawatan || 'Penolong Kanan Kurikulum';
-          document.getElementById('setup-gb-nama').value = pr.gbNama || '';
+          document.getElementById('setup-gb-nama').value = (pr.gbNama && pr.gbNama !== 'NAMA GURU BESAR') ? pr.gbNama : '';
           document.getElementById('setup-gb-jawatan').value = pr.gbJawatan || 'Guru Besar';
           window.kemaskiniLogoPratontonSetup();
-          window.kemaskiniPratontonLinkSetup();
-          showToast('Profil sekolah berjaya ditarik daripada Google Sheet!', 'success');
-        } else {
-          showToast('Sambungan berjaya, tetapi profil belum diisi. Sila lengkapkan borang di bawah.', 'success');
         }
+        showToast(`Lesen Sah (${semakLesen.data.namaRingkas})! Klik 'Sahkan Lesen & Aktifkan' di bawah.`, 'success');
       } catch (err) {
         hideLoading();
-        showToast('Gagal menghubungi URL tersebut. Pastikan akses Deploy ditetapkan kepada Anyone.', 'error');
+        showToast('Lesen sah, tetapi gagal menghubungi URL Google Sheet. Pastikan akses Deploy ditetapkan kepada Anyone.', 'error');
       }
     };
 
     window.simpanTetapanSetupSekolah = async function() {
+      const kodLesen = (document.getElementById('setup-kod-lesen').value || '').trim().toUpperCase();
       const teksUrl = (document.getElementById('setup-script-url').value || '').trim();
+
+      if (!kodLesen) {
+        showToast('Wajib masukkan Kod Lesen Rasmi sekolah di Langkah 1!', 'error');
+        document.getElementById('setup-kod-lesen').focus();
+        return;
+      }
       if (teksUrl.includes('/projects/') || teksUrl.includes('/edit')) {
         showToast('Itu pautan Editor Skrip! Sila salin Web App URL yang berakhir dengan /exec selepas klik Deploy.', 'error');
         return;
@@ -2450,8 +2662,23 @@
         return;
       }
 
-      const namaRingkasInput = (document.getElementById('setup-nama-ringkas').value || '').trim().toUpperCase();
-      const namaPenuhInput = (document.getElementById('setup-nama-penuh').value || '').trim().toUpperCase();
+      showLoading('Mengesahkan Kod Lesen & Mengunci Pangkalan Data Sekolah...');
+      const hasilLesen = await window.sahkanDanIkatLesen(kodLesen, idBaru, 'ikat');
+      if (!hasilLesen || hasilLesen.status !== 'berjaya' || !hasilLesen.data) {
+        hideLoading();
+        const mesejTolak = (hasilLesen && hasilLesen.message) ? hasilLesen.message : 'Pengesahan Kod Lesen gagal!';
+        window.paparAmaranLesenModal(mesejTolak);
+        showToast(mesejTolak, 'error');
+        return;
+      }
+
+      window.paparAmaranLesenModal('');
+      const dataLesenSah = {
+        ...hasilLesen.data,
+        scriptIdTerikat: idBaru,
+        disahkanPada: Date.now()
+      };
+
       const logoInput = (document.getElementById('setup-logo-url').value || '').trim();
       const pkNamaInput = (document.getElementById('setup-pk-nama').value || '').trim().toUpperCase();
       const pkJawatanInput = (document.getElementById('setup-pk-jawatan').value || 'Penolong Kanan Kurikulum').trim();
@@ -2465,48 +2692,52 @@
 
       window.kodUnikSekolahAktif = idBaru;
       SCRIPT_URL = urlSah;
+      window.statusLesenDisahkan = true;
+      window.lesenSekolahAktif = dataLesenSah;
+      window._lesenBaruDisahkanSesiIni = true;
+
       localStorage.setItem('sistemJadual_lastSchoolId', idBaru);
+      try {
+        localStorage.setItem(window.dapatkanKunciStoran('lesenSahCache'), JSON.stringify(dataLesenSah));
+      } catch (_) {}
 
       const pautanKhas = window.janaPautanKhasSekolah(idBaru);
       if (pautanKhas && window.history && window.history.replaceState) {
         window.history.replaceState(null, '', pautanKhas);
       }
-      window.kemaskiniPratontonLinkSetup();
 
-      showLoading('Menyimpan Profil & Menyambung Google Sheet Sekolah...');
+      const profilUntukSimpan = {
+        namaRingkas: dataLesenSah.namaRingkas,
+        namaPenuh: dataLesenSah.namaPenuh || dataLesenSah.namaRingkas,
+        logoUrl: logoInput,
+        pkNama: pkNamaInput || (window.profilSekolah.pkKurikulum ? window.profilSekolah.pkKurikulum.nama : 'NAMA PENOLONG KANAN KURIKULUM'),
+        pkJawatan: pkJawatanInput || 'Penolong Kanan Kurikulum',
+        gbNama: gbNamaInput || (window.profilSekolah.guruBesar ? window.profilSekolah.guruBesar.nama : 'NAMA GURU BESAR'),
+        gbJawatan: gbJawatanInput || 'Guru Besar'
+      };
 
-      // Jika pengguna mengisi nama sekolah baharu, simpan terus ke Google Sheet; jika dibiarkan kosong, cuba tarik profil sedia ada dari Sheet dahulu
-      const adaIsiProfilManual = Boolean(namaRingkasInput || namaPenuhInput || pkNamaInput || gbNamaInput || logoInput);
-      if (adaIsiProfilManual) {
-        const profilUntukSimpan = {
-          namaRingkas: namaRingkasInput || namaPenuhInput || 'SEKOLAH KEBANGSAAN CONTOH',
-          namaPenuh: namaPenuhInput || namaRingkasInput || 'SEKOLAH KEBANGSAAN CONTOH',
-          logoUrl: logoInput,
-          pkNama: pkNamaInput || 'NAMA PENOLONG KANAN KURIKULUM',
-          pkJawatan: pkJawatanInput || 'Penolong Kanan Kurikulum',
-          gbNama: gbNamaInput || 'NAMA GURU BESAR',
-          gbJawatan: gbJawatanInput || 'Guru Besar'
-        };
-        window.kemaskiniPaparanProfilSekolah(profilUntukSimpan);
-        try {
-          localStorage.setItem(window.dapatkanKunciStoran('profilSekolahCache'), JSON.stringify(window.profilSekolah));
-        } catch (_) {}
-        await simpanProfilSekolahKeCloud(profilUntukSimpan);
-      }
+      window.kemaskiniPaparanProfilSekolah(profilUntukSimpan);
+      try {
+        localStorage.setItem(window.dapatkanKunciStoran('profilSekolahCache'), JSON.stringify(window.profilSekolah));
+      } catch (_) {}
+      await simpanProfilSekolahKeCloud(profilUntukSimpan);
 
       muatLocalState();
       await segerakSemuaDataCloud(false);
       hideLoading();
 
-      // Kemas kini semula borang & kotak pautan khas supaya pengguna boleh terus tekan Salin Pautan
       window.bukaModalSetupSekolah();
-      showToast('Berjaya disambungkan! Sila salin Pautan Khas Sekolah di Langkah 3 untuk dikongsikan.', 'success');
+      showToast(`Lesen ${dataLesenSah.namaRingkas} Aktif! Sila salin Pautan Khas Sekolah di Langkah 4.`, 'success');
     };
 
     window.salinPautanKhasSekolah = function() {
+      if (!window.statusLesenDisahkan) {
+        showToast('Sila sahkan Kod Lesen terlebih dahulu!', 'error');
+        return;
+      }
       const outLink = document.getElementById('output-link-sekolah');
       if (!outLink || !outLink.value) {
-        showToast('Sila masukkan URL Apps Script yang sah terlebih dahulu!', 'error');
+        showToast('Tiada pautan aktif untuk disalin!', 'error');
         return;
       }
       outLink.select();
@@ -2528,17 +2759,22 @@
       localStorage.removeItem('sistemJadual_lastSchoolId');
       SCRIPT_URL = "";
       window.kodUnikSekolahAktif = "BELUM_DISET";
+      window.statusLesenDisahkan = false;
+      window.lesenSekolahAktif = null;
       window.bersihkanMemoriSkrinSemasa();
 
+      const elKod = document.getElementById('setup-kod-lesen');
+      if (elKod) elKod.value = '';
+
       window.profilSekolah = {
-        namaRingkas: 'SEKOLAH KEBANGSAAN CONTOH',
-        namaPenuh: 'SEKOLAH KEBANGSAAN CONTOH',
+        namaRingkas: 'BELUM DIAKTIFKAN',
+        namaPenuh: 'BELUM DIAKTIFKAN',
         logoUrl: LOGO_LALAI_SEKOLAH,
         pkKurikulum: { nama: 'NAMA PENOLONG KANAN KURIKULUM', jabatan: 'Penolong Kanan Kurikulum' },
         guruBesar: { nama: 'NAMA GURU BESAR', jabatan: 'Guru Besar' }
       };
       window.kemaskiniPaparanProfilSekolah();
-      kemaskiniStatusSyncUI('unconfigured', 'Setup Google Sheet');
+      kemaskiniStatusSyncUI('unconfigured', 'Aktifkan Lesen');
 
       const pangkalUrl = window.location.href.split('?')[0].split('#')[0];
       if (window.history && window.history.replaceState) {
@@ -2546,7 +2782,7 @@
       }
 
       window.bukaModalSetupSekolah();
-      showToast('Borang dikosongkan untuk pendaftaran sekolah baharu (data sekolah terdahulu di Google Sheet kekal selamat).', 'success');
+      showToast('Borang dikosongkan. Sila masukkan Kod Lesen & URL baharu.', 'success');
     };
 
     const SENARAI_SEBAB_LALAI = [
@@ -2573,11 +2809,15 @@
       } else if (mod === 'success') {
         btn.className = "flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] md:text-xs font-extrabold transition-all shadow-sm shrink-0 cursor-pointer";
         icon.className = "fa-solid fa-circle-check text-emerald-600";
-        teks.textContent = mesej || "Data Disegerak";
+        teks.textContent = mesej || "Lesen & Data Aktif";
+      } else if (mod === 'blocked') {
+        btn.className = "flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 text-[10px] md:text-xs font-extrabold transition-all shadow-sm shrink-0 cursor-pointer";
+        icon.className = "fa-solid fa-lock text-rose-600";
+        teks.textContent = mesej || "Lesen Disekat";
       } else if (mod === 'unconfigured') {
-        btn.className = "flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 rounded-full bg-slate-100 hover:bg-indigo-50 text-slate-700 border border-slate-300 text-[10px] md:text-xs font-extrabold transition-all shadow-sm shrink-0 cursor-pointer";
-        icon.className = "fa-solid fa-plug-circle-exclamation text-indigo-600";
-        teks.textContent = mesej || "Setup Google Sheet";
+        btn.className = "flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-[10px] md:text-xs font-extrabold transition-all shadow-sm shrink-0 cursor-pointer";
+        icon.className = "fa-solid fa-key text-amber-600";
+        teks.textContent = mesej || "Aktifkan Lesen";
       } else {
         btn.className = "flex items-center gap-1.5 md:gap-2 px-2.5 md:px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-[10px] md:text-xs font-extrabold transition-all shadow-sm shrink-0 cursor-pointer";
         icon.className = "fa-solid fa-triangle-exclamation text-amber-600";
@@ -2586,7 +2826,7 @@
     }
 
     async function tarikJsonGoogleSheet(action) {
-      if (!SCRIPT_URL) return null;
+      if (!SCRIPT_URL || !window.statusLesenDisahkan) return null;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 25000);
       try {
@@ -4467,22 +4707,44 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
     }
 
    async function segerakSemuaDataCloud(manual = false) {
-      if (!SCRIPT_URL) {
+      if (!SCRIPT_URL || window.kodUnikSekolahAktif === 'BELUM_DISET') {
         await fetchProfilDanRujukanSekolah(null);
-        kemaskiniStatusSyncUI('unconfigured', 'Setup Google Sheet');
-        if (manual) {
-          if (typeof window.bukaModalSetupSekolah === 'function') window.bukaModalSetupSekolah();
-          else showToast('Sila sambungkan URL Google Apps Script sekolah terlebih dahulu.', 'error');
-        }
+        kemaskiniStatusSyncUI('unconfigured', 'Aktifkan Lesen');
+        if (typeof window.bukaModalSetupSekolah === 'function') window.bukaModalSetupSekolah();
         return;
       }
 
       if (window._sedangSyncCloud) return;
       window._sedangSyncCloud = true;
-      kemaskiniStatusSyncUI('loading', 'Menarik Google Sheet...');
+      kemaskiniStatusSyncUI('loading', 'Menyemak Lesen...');
 
       try {
-        // 1. Tarik semua data menerusi satu SCRIPT_URL tunggal secara serentak (Tanpa CSV luar)
+        // 0. WAJIB SEMAK STATUS LESEN DI PELAYAN KAWALAN PEMBANGUN SETIAP KALI LAMAN DIBUKA / DISEGERAK
+        if (!window._lesenBaruDisahkanSesiIni) {
+          const semakan = await window.semakLesenIkutScriptId(window.kodUnikSekolahAktif);
+          if (semakan.sah && semakan.lesen) {
+            window.statusLesenDisahkan = true;
+            window.lesenSekolahAktif = { ...semakan.lesen, disahkanPada: Date.now() };
+            try {
+              localStorage.setItem(window.dapatkanKunciStoran('lesenSahCache'), JSON.stringify(window.lesenSekolahAktif));
+            } catch (_) {}
+            window.kemaskiniPaparanProfilSekolah();
+            window.kemaskiniVisualStatusLesenModal();
+          } else if (semakan.ditolakServer) {
+            hideLoading();
+            window.kunciSistemKeranaLesen(semakan.mesej);
+            return;
+          } else if (!window.statusLesenDisahkan) {
+            hideLoading();
+            window.kunciSistemKeranaLesen('Gagal mengesahkan lesen sekolah. Sila pastikan peranti bersambung ke internet.');
+            return;
+          }
+        }
+        window._lesenBaruDisahkanSesiIni = false;
+
+        kemaskiniStatusSyncUI('loading', 'Menarik Google Sheet...');
+
+        // 1. Tarik semua data menerusi satu SCRIPT_URL tunggal secara serentak
         const [resRead, resF1, resF2, resProfil] = await Promise.allSettled([
           tarikJsonGoogleSheet('read'),
           tarikJsonGoogleSheet('readFasa1'),
@@ -4495,7 +4757,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         const dataF2 = resF2.status === 'fulfilled' ? resF2.value : null;
         const dataProfil = resProfil.status === 'fulfilled' ? resProfil.value : null;
 
-        // 2. Kemas kini Profil Sekolah -> Fasa 1 -> Fasa 2 -> Rekod Ganti mengikut urutan
+        // 2. Kemas kini Profil Sekolah (Nama Sekolah kekal dikunci ikut Lesen) -> Fasa 1 -> Fasa 2 -> Rekod Ganti
         const okProfil = await fetchProfilDanRujukanSekolah(dataProfil);
         const okRead = dataRead ? await fetchDatabase(dataRead) : false;
         const okF1 = dataF1 ? await fetchFasa1Data(dataF1) : false;
@@ -4510,10 +4772,10 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         }
 
         if (okRead && okF1 && okF2) {
-          kemaskiniStatusSyncUI('success', 'Data Disegerak');
-          if (manual) showToast('Data terkini berjaya ditarik dari Google Sheet!', 'success');
+          kemaskiniStatusSyncUI('success', 'Lesen & Data Aktif');
+          if (manual) showToast('Lesen sah & data terkini berjaya ditarik dari Google Sheet!', 'success');
         } else if (okProfil || okRead || okF1 || okF2) {
-          kemaskiniStatusSyncUI('success', 'Disegerak');
+          kemaskiniStatusSyncUI('success', 'Lesen Aktif');
           if (manual) showToast('Data berjaya disegerak dari Google Sheet.', 'success');
         } else {
           kemaskiniStatusSyncUI('error', 'Cuba Tarik Semula');
@@ -4555,7 +4817,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       const bulanSelect = document.getElementById('filter-bulan');
       if (bulanSelect) bulanSelect.value = new Date().getMonth() + 1;
 
-     setupDateInput();
+      setupDateInput();
       if (typeof window.kemaskiniPaparanProfilSekolah === 'function') {
         window.kemaskiniPaparanProfilSekolah();
       }
@@ -4566,16 +4828,31 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         window.pasangPenyelarasPaparanPKAFasa2();
       }
 
-      // 2. Paparkan memori tempatan sekolah aktif dahulu supaya skrin terus terisi tanpa menunggu
-      muatLocalState();
-
-      // 3. Jika belum ada sambungan sekolah, buka Tetingkap Setup Pertama Kali secara automatik
-      if (!SCRIPT_URL && typeof window.bukaModalSetupSekolah === 'function') {
-        setTimeout(() => window.bukaModalSetupSekolah(), 250);
+      // 2. Hanya muatkan memori tempatan jika lesen pernah disahkan pada peranti ini
+      if (window.statusLesenDisahkan) {
+        muatLocalState();
       }
 
-      // 4. Tarik semua data terkini dari Google Sheet secara serentak di latar belakang
+      // 3. Jika tiada pautan sekolah (?id=...), terus kunci skrin dengan Tetingkap Pengaktifan Lesen
+      if (!SCRIPT_URL) {
+        window.bukaModalSetupSekolah();
+        return;
+      }
+
+      // 4. Jika dibuka melalui Pautan Khas ?id=... pada peranti baharu (guru / TV Live), sahkan lesen & tarik data secara automatik
+      const perantiBaruDenganLink = Boolean(SCRIPT_URL && !window.statusLesenDisahkan);
+      if (perantiBaruDenganLink) {
+        showLoading('Mengesahkan Lesen Rasmi & Memuatkan Data Sekolah...');
+      }
+
       await segerakSemuaDataCloud(false);
+
+      if (perantiBaruDenganLink) {
+        hideLoading();
+        if (window.statusLesenDisahkan) {
+          muatLocalState();
+        }
+      }
     }
 
     // KOD BAHARU: Enjin Pelukis Jadual Fasa 2 (Induk, Kelas & Guru) Dengan Penyelarasan Masa PKA (15m PKA + 15m Rehat vs 30m Rehat)
