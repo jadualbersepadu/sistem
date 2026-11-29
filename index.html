@@ -1756,9 +1756,9 @@
          <i class="fa-solid fa-lock mr-1"></i>Belum Disahkan
         </span>
        </div>
-       <input type="text" id="setup-kod-lesen" placeholder="Cth: SJB-2027-001" class="w-full px-3.5 py-2.5 border-2 border-amber-300 rounded-xl text-[16px] md:text-sm font-black tracking-widest text-indigo-950 uppercase bg-white outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500">
+       <input type="text" id="setup-kod-lesen" autocomplete="off" spellcheck="false" onkeydown="if(event.key==='Enter'){event.preventDefault(); simpanTetapanSetupSekolah();}" placeholder="Masukkan Kod Lesen setiap kali buka / refresh" class="w-full px-3.5 py-2.5 border-2 border-amber-300 rounded-xl text-[16px] md:text-sm font-black tracking-widest text-indigo-950 uppercase bg-white outline-none focus:ring-2 focus:ring-amber-400 focus:border-amber-500">
        <p class="text-[10px] font-semibold text-amber-900 leading-relaxed">
-        <i class="fa-solid fa-shield-check mr-1 text-amber-700"></i>Masukkan <strong>Kod Lesen Rasmi</strong> yang dibekalkan oleh pembangun. Kod ini akan mengunci nama sekolah secara automatik dan tidak boleh dikongsi dengan Google Sheet sekolah lain.
+        <i class="fa-solid fa-shield-check mr-1 text-amber-700"></i>Wajib masukkan <strong>Kod Lesen Rasmi</strong> setiap kali membuka atau <em>refresh</em> halaman. Tiada data sekolah disimpan di dalam pelayar komputer — kesemua data ditarik 100% terus daripada Google Sheet selepas Kod Lesen &amp; URL disahkan sepadan.
        </p>
       </div>
       
@@ -1832,7 +1832,7 @@
         </button>
        </div>
        <p class="text-[10px] font-semibold text-emerald-800 leading-snug">
-        Apabila guru atau TV pintar sekolah anda membuka pautan khas di atas, sistem mengesahkan lesen di belakang tabir dan terus memaparkan jadual sekolah anda tanpa perlu menaip Kod Lesen semula.
+        Apabila pautan khas di atas dibuka atau di-<em>refresh</em>, URL Google Sheet sekolah kekal terisi secara automatik dan pengguna hanya perlu memasukkan <strong>Kod Lesen Rasmi</strong> untuk menarik data terkini terus dari Google Sheet.
        </p>
       </div>
 
@@ -2262,8 +2262,8 @@
     }
 
   // =========================================================================
-   // KOD BAHARU: ENJIN KUNCI LESEN BERPUSAT & PENGASINGAN MULTI-SEKOLAH
-   // WAJIB TAMPAL WEB APP URL (/exec) DARI SHEET 'KAWALAN LESEN PEMBELI' ANDA DI BAWAH:
+   // KOD BAHARU: ENJIN KUNCI LESEN SETIAP KALI REFRESH & 100% LIVE GOOGLE SHEET
+   // (Tiada Data Sekolah Disimpan Di Dalam Pelayar Laptop / Chrome)
    // =========================================================================
     const LICENSE_SERVER_URL = "https://script.google.com/macros/s/AKfycbx7_kSA9tqToDGeNA41OzsLaB-zyPsWyYUA6I6ddXKPaVdXICDX7ONw8R8N5kQfh7H9pg/exec";
 
@@ -2272,7 +2272,7 @@
     window.statusLesenDisahkan = false;
     window.lesenSekolahAktif = null;
 
-    // Pendinding Interaksi Global: Halang sebarang klik/akses di belakang tabir selagi lesen belum sah
+    // Pendinding Interaksi Global: Halang sebarang klik/akses di belakang tabir selagi Kod Lesen belum disahkan pada sesi ini
     document.addEventListener('click', function(e) {
       if (window.statusLesenDisahkan) return;
       const modal = document.getElementById('modal-setup-sekolah');
@@ -2284,8 +2284,30 @@
       if (modal && modal.classList.contains('hidden')) {
         window.bukaModalSetupSekolah();
       }
-      showToast('Sistem dikunci! Sila sahkan Kod Lesen Rasmi sekolah terlebih dahulu.', 'error');
+      showToast('Sistem dikunci! Sila masukkan Kod Lesen Rasmi sekolah terlebih dahulu.', 'error');
     }, true);
+
+    // Padam bersih sebarang sisa data sekolah lama daripada localStorage pelayar (hanya kekalkan URL terakhir jika ada)
+    window.bersihkanCacheDataPelayarLama = function() {
+      try {
+        const senaraiBuang = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k !== 'sistemJadual_lastSchoolId') {
+            if (
+              k.startsWith('sistemJadualData') ||
+              k.startsWith('jadualIndukAutoCache') ||
+              k.startsWith('profilSekolahCache') ||
+              k.startsWith('lesenSahCache') ||
+              k.startsWith('subTabAnalisisAktif')
+            ) {
+              senaraiBuang.push(k);
+            }
+          }
+        }
+        senaraiBuang.forEach(k => localStorage.removeItem(k));
+      } catch (_) {}
+    };
 
     window.adalahPelayanLesenSedia = function() {
       const u = String(LICENSE_SERVER_URL || '').trim();
@@ -2344,7 +2366,7 @@
       if (window.statusLesenDisahkan && window.lesenSekolahAktif) {
         if (badge) {
           badge.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-400 text-[9.5px] font-black uppercase tracking-wider";
-          badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Lesen Aktif &amp; Terikat`;
+          badge.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i>Sesi Lesen Aktif`;
         }
         if (btnX) btnX.classList.remove('hidden');
         if (btnBatal) btnBatal.classList.remove('hidden');
@@ -2356,7 +2378,7 @@
       } else {
         if (badge) {
           badge.className = "px-2.5 py-0.5 rounded-full bg-amber-200/80 text-amber-900 border border-amber-400 text-[9.5px] font-black uppercase tracking-wider";
-          badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Belum Disahkan`;
+          badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i>Wajib Kod Lesen`;
         }
         if (btnX) btnX.classList.add('hidden');
         if (btnBatal) btnBatal.classList.add('hidden');
@@ -2409,6 +2431,7 @@
         return {
           sah: false,
           ditolakServer: true,
+          kodRalat: (json && json.kod_ralat) ? json.kod_ralat : '',
           mesej: (json && json.message) ? json.message : 'Pangkalan data ini tidak mempunyai Lesen Rasmi yang aktif.'
         };
       } catch (err) {
@@ -2419,12 +2442,7 @@
     };
 
     window.kunciSistemKeranaLesen = function(mesejRalat) {
-      try {
-        if (window.kodUnikSekolahAktif && window.kodUnikSekolahAktif !== 'BELUM_DISET') {
-          localStorage.removeItem(window.dapatkanKunciStoran('lesenSahCache'));
-        }
-      } catch (_) {}
-
+      window.bersihkanCacheDataPelayarLama();
       window.statusLesenDisahkan = false;
       window.lesenSekolahAktif = null;
       window.bersihkanMemoriSkrinSemasa();
@@ -2432,24 +2450,59 @@
       window.profilSekolah.namaRingkas = 'LESEN BELUM AKTIF';
       window.profilSekolah.namaPenuh = 'LESEN BELUM AKTIF';
       window.kemaskiniPaparanProfilSekolah();
-      kemaskiniStatusSyncUI('blocked', 'Lesen Disekat');
+      kemaskiniStatusSyncUI('blocked', 'Lesen Dikunci');
 
       window.bukaModalSetupSekolah();
       window.paparAmaranLesenModal(mesejRalat || 'Akses dikunci: Sila masukkan Kod Lesen Rasmi yang sah.');
-      showToast(mesejRalat || 'Akses dikunci! Lesen tidak sah atau telah disekat.', 'error');
+      showToast(mesejRalat || 'Akses dikunci! Sila sahkan Kod Lesen Rasmi.', 'error');
     };
 
+    // Reset penuh kesemua pembolehubah RAM & input skrin supaya pertukaran antara 2 sekolah pada 1 laptop 100% bersih
     window.bersihkanMemoriSkrinSemasa = function() {
       savedRecords = [];
       recordMapByUniqueKey = {};
       jadualInduk = [];
       guruList = [];
+      sebabList = [...SENARAI_SEBAB_LALAI];
       senaraiTidakHadir = [];
       cadanganGanti = [];
       f2_senaraiGuruPenuh = [];
       f2_jadualSediaAda = {};
       f2_senaraiKelasUnik = [];
+      f2_editGuruIndex = -1;
       window.dataAnalisisJadualKekal = null;
+
+      window.profilSekolah = {
+        namaRingkas: window.lesenSekolahAktif ? window.lesenSekolahAktif.namaRingkas : 'BELUM DIAKTIFKAN',
+        namaPenuh: window.lesenSekolahAktif ? (window.lesenSekolahAktif.namaPenuh || window.lesenSekolahAktif.namaRingkas) : 'BELUM DIAKTIFKAN',
+        logoUrl: LOGO_LALAI_SEKOLAH,
+        pkKurikulum: { nama: 'NAMA PENOLONG KANAN KURIKULUM', jabatan: 'Penolong Kanan Kurikulum' },
+        guruBesar: { nama: 'NAMA GURU BESAR', jabatan: 'Guru Besar' }
+      };
+
+      arraySubjekTahap1 = [
+        { nama: 'Bahasa Melayu (BM)', waktu: 12 }, { nama: 'Bahasa Inggeris (BI)', waktu: 10 },
+        { nama: 'Matematik (MT)', waktu: 6 }, { nama: 'Sains (SN)', waktu: 3 },
+        { nama: 'Pendidikan Islam (PI)', waktu: 6 }, { nama: 'Tasmik (TSMK)', waktu: 2 },
+        { nama: 'Pendidikan Moral (PM)', waktu: 6 }, { nama: 'Pendidikan Jasmani (PJ)', waktu: 2 },
+        { nama: 'Pendidikan Kesihatan (PK)', waktu: 1 }, { nama: 'Pendidikan Seni Visual (PSV)', waktu: 2 },
+        { nama: 'Pendidikan Muzik (PMZ)', waktu: 1 }, { nama: 'Bahasa Arab (BA)', waktu: 3 }
+      ];
+      arraySubjekTahap2 = JSON.parse(JSON.stringify(arraySubjekTahap1));
+      arraySubjekTahap3 = JSON.parse(JSON.stringify(arraySubjekTahap1));
+      arraySubjekTahap4 = [
+        { nama: 'Bahasa Melayu (BM)', waktu: 10 }, { nama: 'Bahasa Inggeris (BI)', waktu: 10 },
+        { nama: 'Matematik (MT)', waktu: 6 }, { nama: 'Sains (SN)', waktu: 4 }, { nama: 'Sejarah (SEJ)', waktu: 2 },
+        { nama: 'Pendidikan Islam (PI)', waktu: 6 }, { nama: 'Tasmik (TSMK)', waktu: 2 },
+        { nama: 'Pendidikan Moral (PM)', waktu: 6 }, { nama: 'Pendidikan Jasmani (PJ)', waktu: 2 },
+        { nama: 'Pendidikan Kesihatan (PK)', waktu: 1 }, { nama: 'Pendidikan Seni Visual (PSV)', waktu: 2 },
+        { nama: 'Pendidikan Muzik (PMZ)', waktu: 1 }, { nama: 'Reka Bentuk dan Teknologi (RBT)', waktu: 2 },
+        { nama: 'Bahasa Arab (BA)', waktu: 3 }
+      ];
+      arraySubjekTahap5 = JSON.parse(JSON.stringify(arraySubjekTahap4));
+      arraySubjekTahap6 = JSON.parse(JSON.stringify(arraySubjekTahap4));
+
+      hadBebanJawatan = { gb: 7, pk: 12, gab: 30 };
       senaraiKelasFasa1 = [
         { tahun: 1, nama: 'Bestari', penuh: '1 Bestari' },
         { tahun: 2, nama: 'Bestari', penuh: '2 Bestari' },
@@ -2458,67 +2511,79 @@
         { tahun: 5, nama: 'Bestari', penuh: '5 Bestari' },
         { tahun: 6, nama: 'Bestari', penuh: '6 Bestari' }
       ];
+
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      const setC = (id, c) => { const el = document.getElementById(id); if (el) el.checked = c; };
+
+      if (typeof window.pilihKumpulanHari === 'function') window.pilihKumpulanHari('B', true);
+      if (typeof window.pilihJenisModTasmik === 'function') window.pilihJenisModTasmik('HUJUNG', true);
+      if (typeof window.pilihTempohRehatPKA === 'function') window.pilihTempohRehatPKA(15, true);
+
+      setV('waktu-mula-sekolah', '07:30');
+      setV('waktu-perhimpunan-tamat', '08:00');
+      setV('tetapan-perhimpunan', 'RABU');
+      setV('waktu-rehat-mula', '10:00');
+      setV('waktu-rehat-tamat', '10:15');
+      setV('waktu-rehat-jum-mula', '10:00');
+      setV('waktu-rehat-jum-tamat', '10:15');
+      setV('max-gb', '7'); setV('max-pk', '12'); setV('max-gab', '30');
+
+      ['isnin', 'selasa', 'rabu', 'khamis'].forEach(h => setC(`rehat-${h}`, true));
+      setC('rehat-jumaat', false);
+      ['isnin', 'selasa', 'rabu', 'khamis'].forEach(h => setC(`tasmik-${h}`, false));
+      setC('tasmik-jumaat', true);
+      setC('pj-isnin', false); setC('pj-selasa', true); setC('pj-rabu', true); setC('pj-khamis', true); setC('pj-jumaat', false);
+      for (let t = 1; t <= 6; t++) setC(`pka-t${t}`, false);
+
+      ['isn', 'sel', 'rab', 'kha'].forEach(pfx => {
+        setV(`waktu-${pfx}-t1`, pfx === 'isn' ? '13:15' : '12:45');
+        for (let t = 2; t <= 6; t++) setV(`waktu-${pfx}-t${t}`, '13:15');
+      });
+      for (let t = 1; t <= 6; t++) setV(`waktu-jum-t${t}`, '10:30');
+
+      window._rehatAuto30OlehPKA = false;
+      window.memoriTempohRehatHari = null;
+      window.memoriTempohPKA = null;
+
       const hasilF2 = document.getElementById('f2-hasil-jadual');
       if (hasilF2) hasilF2.classList.add('hidden');
       const seksyenGanti = document.getElementById('jadual-ganti-section');
       if (seksyenGanti) seksyenGanti.classList.add('hidden');
+
+      populateDropdown('input-guru', [], '-- Pilih Guru --');
+      populateDropdown('input-sebab', sebabList, '-- Pilih Sebab --');
+
       if (typeof renderKadboardKelasFasa1 === 'function') renderKadboardKelasFasa1();
+      if (typeof renderSubjekFasa1 === 'function') renderSubjekFasa1();
       if (typeof renderGridGuru === 'function') renderGridGuru();
       if (typeof renderSenarai === 'function') renderSenarai();
       if (typeof renderAnalisisJadualPenuh === 'function') renderAnalisisJadualPenuh();
     };
 
+    // Semasa mula/refresh: Hanya ingat URL Script terakhir (jika ada), tetapi WAJIB kunci status lesen (false)!
     window.inisialisasiSambunganSekolah = function() {
       try {
+        window.bersihkanCacheDataPelayarLama();
         const params = new URLSearchParams(window.location.search);
         const modSetupBaru = params.get('setup') === 'baru';
         const idDariUrl = modSetupBaru ? '' : (params.get('id') || params.get('s') || '');
         const idTersimpan = modSetupBaru ? '' : (localStorage.getItem('sistemJadual_lastSchoolId') || '');
         const idAktif = window.ekstrakIdScript(idDariUrl) || window.ekstrakIdScript(idTersimpan);
 
+        // WAJIB KEKAL TERKUNCI SETIAP KALI REFRESH SEHINGGA KOD LESEN DIMASUKKAN SEMULA
+        window.statusLesenDisahkan = false;
+        window.lesenSekolahAktif = null;
+
         if (idAktif) {
           window.kodUnikSekolahAktif = idAktif;
           SCRIPT_URL = window.binaUrlScriptDariId(idAktif);
-          localStorage.setItem('sistemJadual_lastSchoolId', idAktif);
-
           if (!idDariUrl && window.history && window.history.replaceState) {
             const urlKemas = window.janaPautanKhasSekolah(idAktif);
             if (urlKemas) window.history.replaceState(null, '', urlKemas);
           }
-
-          // Semak cache lesen yang pernah disahkan bagi peranti ini (sah sementara menunggu semakan live di latar belakang)
-          const rawLesenCache = localStorage.getItem(window.dapatkanKunciStoran('lesenSahCache'));
-          if (rawLesenCache) {
-            const objL = JSON.parse(rawLesenCache);
-            const umurCacheMs = Date.now() - (objL.disahkanPada || 0);
-            if (objL && objL.scriptIdTerikat === idAktif && objL.statusLesen === 'AKTIF' && umurCacheMs < 7 * 24 * 60 * 60 * 1000) {
-              window.statusLesenDisahkan = true;
-              window.lesenSekolahAktif = objL;
-            }
-          }
-
-          if (window.statusLesenDisahkan) {
-            const cacheProfil = localStorage.getItem(window.dapatkanKunciStoran('profilSekolahCache'));
-            if (cacheProfil) {
-              const pObj = JSON.parse(cacheProfil);
-              if (pObj && typeof window.kemaskiniPaparanProfilSekolah === 'function') {
-                window.kemaskiniPaparanProfilSekolah({
-                  logoUrl: pObj.logoUrl,
-                  pkNama: pObj.pkKurikulum ? pObj.pkKurikulum.nama : pObj.pkNama,
-                  pkJawatan: pObj.pkKurikulum ? pObj.pkKurikulum.jabatan : pObj.pkJawatan,
-                  gbNama: pObj.guruBesar ? pObj.guruBesar.nama : pObj.gbNama,
-                  gbJawatan: pObj.guruBesar ? pObj.guruBesar.jabatan : pObj.gbJawatan
-                });
-              }
-            } else {
-              window.kemaskiniPaparanProfilSekolah();
-            }
-          }
         } else {
           window.kodUnikSekolahAktif = "BELUM_DISET";
           SCRIPT_URL = "";
-          window.statusLesenDisahkan = false;
-          window.lesenSekolahAktif = null;
         }
       } catch (err) {
         console.warn('Ralat inisialisasi sambungan sekolah:', err);
@@ -2558,27 +2623,43 @@
       const elGbNama = document.getElementById('setup-gb-nama');
       const elGbJawatan = document.getElementById('setup-gb-jawatan');
 
-      if (elKodLesen && l && l.kodLesen) elKodLesen.value = l.kodLesen;
-      if (elUrl) elUrl.value = SCRIPT_URL || '';
-      if (elRingkas) elRingkas.value = (l && l.namaRingkas) ? l.namaRingkas : '';
-      if (elPenuh) elPenuh.value = (l && (l.namaPenuh || l.namaRingkas)) ? (l.namaPenuh || l.namaRingkas) : '';
-      if (elLogo) elLogo.value = (p.logoUrl && p.logoUrl !== LOGO_LALAI_SEKOLAH) ? p.logoUrl : '';
-      if (elPkNama) elPkNama.value = (p.pkKurikulum && p.pkKurikulum.nama !== 'NAMA PENOLONG KANAN KURIKULUM') ? p.pkKurikulum.nama : '';
-      if (elPkJawatan) elPkJawatan.value = (p.pkKurikulum && p.pkKurikulum.jabatan) ? p.pkKurikulum.jabatan : 'Penolong Kanan Kurikulum';
-      if (elGbNama) elGbNama.value = (p.guruBesar && p.guruBesar.nama !== 'NAMA GURU BESAR') ? p.guruBesar.nama : '';
-      if (elGbJawatan) elGbJawatan.value = (p.guruBesar && p.guruBesar.jabatan) ? p.guruBesar.jabatan : 'Guru Besar';
-
-      if (window.statusLesenDisahkan) {
+      if (window.statusLesenDisahkan && l) {
+        // Jika pengguna membuka tetingkap ini semasa sesi sudah sah untuk melihat link / mengemas kini pentadbir
+        if (elKodLesen) elKodLesen.value = l.kodLesen || '';
+        if (elUrl) elUrl.value = SCRIPT_URL || '';
+        if (elRingkas) elRingkas.value = l.namaRingkas || '';
+        if (elPenuh) elPenuh.value = l.namaPenuh || l.namaRingkas || '';
+        if (elLogo) elLogo.value = (p.logoUrl && p.logoUrl !== LOGO_LALAI_SEKOLAH) ? p.logoUrl : '';
+        if (elPkNama) elPkNama.value = (p.pkKurikulum && p.pkKurikulum.nama !== 'NAMA PENOLONG KANAN KURIKULUM') ? p.pkKurikulum.nama : '';
+        if (elPkJawatan) elPkJawatan.value = (p.pkKurikulum && p.pkKurikulum.jabatan) ? p.pkKurikulum.jabatan : 'Penolong Kanan Kurikulum';
+        if (elGbNama) elGbNama.value = (p.guruBesar && p.guruBesar.nama !== 'NAMA GURU BESAR') ? p.guruBesar.nama : '';
+        if (elGbJawatan) elGbJawatan.value = (p.guruBesar && p.guruBesar.jabatan) ? p.guruBesar.jabatan : 'Guru Besar';
         window.paparAmaranLesenModal('');
+      } else {
+        // Semasa mula / refresh: Kosongkan Kod Lesen, tetapi kekalkan SCRIPT_URL jika pernah dimasukkan sebelum ini!
+        if (elKodLesen) elKodLesen.value = '';
+        if (elUrl) elUrl.value = SCRIPT_URL || '';
+        if (elRingkas) elRingkas.value = '';
+        if (elPenuh) elPenuh.value = '';
+        if (elLogo) elLogo.value = '';
+        if (elPkNama) elPkNama.value = '';
+        if (elPkJawatan) elPkJawatan.value = 'Penolong Kanan Kurikulum';
+        if (elGbNama) elGbNama.value = '';
+        if (elGbJawatan) elGbJawatan.value = 'Guru Besar';
       }
+
       window.kemaskiniLogoPratontonSetup();
       window.kemaskiniVisualStatusLesenModal();
       modal.classList.remove('hidden');
+
+      if (!window.statusLesenDisahkan && elKodLesen) {
+        setTimeout(() => elKodLesen.focus(), 120);
+      }
     };
 
     window.tutupModalSetupSekolah = function() {
       if (!window.statusLesenDisahkan) {
-        showToast('Sila sahkan Kod Lesen Rasmi sekolah terlebih dahulu untuk menggunakan sistem!', 'error');
+        showToast('Sistem dikunci! Sila masukkan Kod Lesen Rasmi sekolah terlebih dahulu.', 'error');
         return;
       }
       const modal = document.getElementById('modal-setup-sekolah');
@@ -2606,7 +2687,18 @@
         return;
       }
 
-      showLoading('Menyemak kesahihan Kod Lesen & menarik profil sekolah...');
+      showLoading('Menyemak padanan Kod Lesen & URL Google Sheet...');
+
+      // Semakan 2-Hala: Pastikan URL yang terisi bukan milik sekolah lain sebelum menyemak Kod Lesen baharu
+      const semakUrlSedia = await window.semakLesenIkutScriptId(idUji);
+      if (semakUrlSedia && semakUrlSedia.sah && semakUrlSedia.lesen && semakUrlSedia.lesen.kodLesen !== kodLesen) {
+        hideLoading();
+        const msgSilang = 'TIDAK SEPADAN: URL Google Apps Script di Langkah 2 terikat dengan sekolah lain! Sila tampal URL Google Sheet yang sepadan dengan Kod Lesen ini.';
+        window.paparAmaranLesenModal(msgSilang);
+        showToast(msgSilang, 'error');
+        return;
+      }
+
       const semakLesen = await window.sahkanDanIkatLesen(kodLesen, idUji, 'semak');
       if (!semakLesen || semakLesen.status !== 'berjaya' || !semakLesen.data) {
         hideLoading();
@@ -2633,7 +2725,7 @@
           document.getElementById('setup-gb-jawatan').value = pr.gbJawatan || 'Guru Besar';
           window.kemaskiniLogoPratontonSetup();
         }
-        showToast(`Lesen Sah (${semakLesen.data.namaRingkas})! Klik 'Sahkan Lesen & Aktifkan' di bawah.`, 'success');
+        showToast(`Padanan Sah (${semakLesen.data.namaRingkas})! Klik 'Sahkan Lesen & Aktifkan' di bawah.`, 'success');
       } catch (err) {
         hideLoading();
         showToast('Lesen sah, tetapi gagal menghubungi URL Google Sheet. Pastikan akses Deploy ditetapkan kepada Anyone.', 'error');
@@ -2657,12 +2749,34 @@
       const idBaru = window.ekstrakIdScript(teksUrl);
       const urlSah = window.binaUrlScriptDariId(teksUrl);
       if (!idBaru || !urlSah) {
-        showToast('Sila masukkan Web App URL Google Apps Script yang sah (berakhir dengan /exec)!', 'error');
+        showToast('Sila masukkan Web App URL Google Apps Script yang sah (berakhir dengan /exec) di Langkah 2!', 'error');
         document.getElementById('setup-script-url').focus();
         return;
       }
 
-      showLoading('Mengesahkan Kod Lesen & Mengunci Pangkalan Data Sekolah...');
+      // Tangkap sebarang isian pentadbir/logo pada borang sebelum memori skrin direset
+      const sedangEditSesiAktif = Boolean(window.statusLesenDisahkan && window.kodUnikSekolahAktif === idBaru);
+      const idSebelumIni = localStorage.getItem('sistemJadual_lastSchoolId') || '';
+      const adalahUrlPertamaKali = (idSebelumIni !== idBaru);
+
+      const logoInput = (document.getElementById('setup-logo-url').value || '').trim();
+      const pkNamaInput = (document.getElementById('setup-pk-nama').value || '').trim().toUpperCase();
+      const pkJawatanInput = (document.getElementById('setup-pk-jawatan').value || 'Penolong Kanan Kurikulum').trim();
+      const gbNamaInput = (document.getElementById('setup-gb-nama').value || '').trim().toUpperCase();
+      const gbJawatanInput = (document.getElementById('setup-gb-jawatan').value || 'Guru Besar').trim();
+
+      showLoading('Mengesahkan Kod Lesen & Menarik Data Terus Dari Google Sheet...');
+
+      // Semakan Keselamatan 2-Hala: Halang Kod Lesen Sekolah B daripada terikat pada URL Sekolah A pada laptop yang sama
+      const semakUrlSedia = await window.semakLesenIkutScriptId(idBaru);
+      if (semakUrlSedia && semakUrlSedia.sah && semakUrlSedia.lesen && semakUrlSedia.lesen.kodLesen !== kodLesen) {
+        hideLoading();
+        const mesejSilang = 'DITOLAK: URL Google Apps Script di Langkah 2 adalah milik sekolah lain dan tidak sepadan dengan Kod Lesen ini!';
+        window.paparAmaranLesenModal(mesejSilang);
+        showToast(mesejSilang, 'error');
+        return;
+      }
+
       const hasilLesen = await window.sahkanDanIkatLesen(kodLesen, idBaru, 'ikat');
       if (!hasilLesen || hasilLesen.status !== 'berjaya' || !hasilLesen.data) {
         hideLoading();
@@ -2679,55 +2793,71 @@
         disahkanPada: Date.now()
       };
 
-      const logoInput = (document.getElementById('setup-logo-url').value || '').trim();
-      const pkNamaInput = (document.getElementById('setup-pk-nama').value || '').trim().toUpperCase();
-      const pkJawatanInput = (document.getElementById('setup-pk-jawatan').value || 'Penolong Kanan Kurikulum').trim();
-      const gbNamaInput = (document.getElementById('setup-gb-nama').value || '').trim().toUpperCase();
-      const gbJawatanInput = (document.getElementById('setup-gb-jawatan').value || 'Guru Besar').trim();
-
-      const bertukarSekolah = (window.kodUnikSekolahAktif !== idBaru);
-      if (bertukarSekolah) {
-        window.bersihkanMemoriSkrinSemasa();
-      }
-
-      window.kodUnikSekolahAktif = idBaru;
-      SCRIPT_URL = urlSah;
-      window.statusLesenDisahkan = true;
-      window.lesenSekolahAktif = dataLesenSah;
-      window._lesenBaruDisahkanSesiIni = true;
-
+      // Hanya simpan ID URL terakhir (supaya tak perlu tampal URL panjang lagi); TIADA data sekolah disimpan di pelayar!
       localStorage.setItem('sistemJadual_lastSchoolId', idBaru);
-      try {
-        localStorage.setItem(window.dapatkanKunciStoran('lesenSahCache'), JSON.stringify(dataLesenSah));
-      } catch (_) {}
-
       const pautanKhas = window.janaPautanKhasSekolah(idBaru);
       if (pautanKhas && window.history && window.history.replaceState) {
         window.history.replaceState(null, '', pautanKhas);
       }
 
-      const profilUntukSimpan = {
-        namaRingkas: dataLesenSah.namaRingkas,
-        namaPenuh: dataLesenSah.namaPenuh || dataLesenSah.namaRingkas,
-        logoUrl: logoInput,
-        pkNama: pkNamaInput || (window.profilSekolah.pkKurikulum ? window.profilSekolah.pkKurikulum.nama : 'NAMA PENOLONG KANAN KURIKULUM'),
-        pkJawatan: pkJawatanInput || 'Penolong Kanan Kurikulum',
-        gbNama: gbNamaInput || (window.profilSekolah.guruBesar ? window.profilSekolah.guruBesar.nama : 'NAMA GURU BESAR'),
-        gbJawatan: gbJawatanInput || 'Guru Besar'
-      };
+      if (sedangEditSesiAktif) {
+        // Pengguna sudah masuk dan sedang mengemas kini Nama Pentadbir / Logo di Langkah 3
+        window.lesenSekolahAktif = dataLesenSah;
+        const profilKemaskini = {
+          namaRingkas: dataLesenSah.namaRingkas,
+          namaPenuh: dataLesenSah.namaPenuh || dataLesenSah.namaRingkas,
+          logoUrl: logoInput,
+          pkNama: pkNamaInput || 'NAMA PENOLONG KANAN KURIKULUM',
+          pkJawatan: pkJawatanInput || 'Penolong Kanan Kurikulum',
+          gbNama: gbNamaInput || 'NAMA GURU BESAR',
+          gbJawatan: gbJawatanInput || 'Guru Besar'
+        };
+        window.kemaskiniPaparanProfilSekolah(profilKemaskini);
+        await simpanProfilSekolahKeCloud(profilKemaskini);
+        hideLoading();
+        window.bukaModalSetupSekolah();
+        showToast('Profil pentadbir & logo berjaya disimpan terus ke Google Sheet!', 'success');
+        return;
+      }
 
-      window.kemaskiniPaparanProfilSekolah(profilUntukSimpan);
-      try {
-        localStorage.setItem(window.dapatkanKunciStoran('profilSekolahCache'), JSON.stringify(window.profilSekolah));
-      } catch (_) {}
-      await simpanProfilSekolahKeCloud(profilUntukSimpan);
+      // Masuk daripada keadaan terkunci (Refresh / Kali Pertama / Tukar Sekolah): Bersihkan skrin & tarik 100% dari Google Sheet!
+      window.lesenSekolahAktif = dataLesenSah;
+      window.bersihkanMemoriSkrinSemasa();
+      window.kodUnikSekolahAktif = idBaru;
+      SCRIPT_URL = urlSah;
+      window.statusLesenDisahkan = true;
+      window._lesenBaruDisahkanSesiIni = true;
 
-      muatLocalState();
+      window.kemaskiniPaparanProfilSekolah();
       await segerakSemuaDataCloud(false);
+
+      // Jika pengguna turut mengisi maklumat pentadbir/logo semasa setup pertama kali, gabungkan & simpan ke Google Sheet tanpa memadam data sedia ada
+      const adaInputBaruLangkah3 = Boolean(logoInput || pkNamaInput || gbNamaInput);
+      if (adaInputBaruLangkah3) {
+        const profilGabung = {
+          namaRingkas: dataLesenSah.namaRingkas,
+          namaPenuh: dataLesenSah.namaPenuh || dataLesenSah.namaRingkas,
+          logoUrl: logoInput || (window.profilSekolah.logoUrl !== LOGO_LALAI_SEKOLAH ? window.profilSekolah.logoUrl : ''),
+          pkNama: pkNamaInput || (window.profilSekolah.pkKurikulum ? window.profilSekolah.pkKurikulum.nama : 'NAMA PENOLONG KANAN KURIKULUM'),
+          pkJawatan: pkJawatanInput || (window.profilSekolah.pkKurikulum ? window.profilSekolah.pkKurikulum.jabatan : 'Penolong Kanan Kurikulum'),
+          gbNama: gbNamaInput || (window.profilSekolah.guruBesar ? window.profilSekolah.guruBesar.nama : 'NAMA GURU BESAR'),
+          gbJawatan: gbJawatanInput || (window.profilSekolah.guruBesar ? window.profilSekolah.guruBesar.jabatan : 'Guru Besar')
+        };
+        window.kemaskiniPaparanProfilSekolah(profilGabung);
+        await simpanProfilSekolahKeCloud(profilGabung);
+      }
+
       hideLoading();
 
-      window.bukaModalSetupSekolah();
-      showToast(`Lesen ${dataLesenSah.namaRingkas} Aktif! Sila salin Pautan Khas Sekolah di Langkah 4.`, 'success');
+      if (adalahUrlPertamaKali) {
+        // Jika baru pertama kali menyambung URL sekolah ini, paparkan Langkah 4 supaya penyelaras boleh salin Pautan Khas Sekolah
+        window.bukaModalSetupSekolah();
+        showToast(`Lesen ${dataLesenSah.namaRingkas} Aktif! Sila salin Pautan Khas Sekolah di Langkah 4.`, 'success');
+      } else {
+        // Jika masuk semula selepas refresh, terus tutup tetingkap & buka jadual penuh sekolah
+        window.tutupModalSetupSekolah();
+        showToast(`Pengesahan Berjaya! Data terkini ${dataLesenSah.namaRingkas} ditarik terus dari Google Sheet.`, 'success');
+      }
     };
 
     window.salinPautanKhasSekolah = function() {
@@ -2756,6 +2886,7 @@
     };
 
     window.resetKeSekolahBaharu = function() {
+      window.bersihkanCacheDataPelayarLama();
       localStorage.removeItem('sistemJadual_lastSchoolId');
       SCRIPT_URL = "";
       window.kodUnikSekolahAktif = "BELUM_DISET";
@@ -2782,7 +2913,7 @@
       }
 
       window.bukaModalSetupSekolah();
-      showToast('Borang dikosongkan. Sila masukkan Kod Lesen & URL baharu.', 'success');
+      showToast('URL & sesi dikosongkan untuk kemasukan sekolah baharu.', 'success');
     };
 
     const SENARAI_SEBAB_LALAI = [
@@ -3784,16 +3915,10 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
     // =========================================================================
     // KOD BAHARU (BAHAGIAN 2): PENGHANTARAN AUTO KE GOOGLE SHEET 'Jadual Induk'
     // =========================================================================
-    function kemaskiniMemoriJadualIndukTempatan() {
+   function kemaskiniMemoriJadualIndukTempatan() {
       const hasil = binaSenaraiJadualIndukUntukGuruGanti();
       if (hasil.rekodMemori.length > 0) {
         jadualInduk = hasil.rekodMemori;
-       try {
-          localStorage.setItem(window.dapatkanKunciStoran('jadualIndukAutoCache'), JSON.stringify(hasil.rekodMemori));
-        } catch (err) {
-          console.warn('Gagal menyimpan cache tempatan Jadual Induk:', err);
-        }
-        // Sandaran sekiranya senarai dropdown guru belum dimuatkan semasa luar talian
         if ((!Array.isArray(guruList) || guruList.length === 0) && hasil.rekodMemori.length > 0) {
           guruList = [...new Set(hasil.rekodMemori.map(r => r['GURU ASAL']).filter(Boolean))].sort();
           populateDropdown('input-guru', guruList, '-- Pilih Guru --');
@@ -4003,9 +4128,6 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
         if (result && result.status === 'berjaya' && result.data) {
          if (result.data.profil && typeof window.kemaskiniPaparanProfilSekolah === 'function') {
             window.kemaskiniPaparanProfilSekolah(result.data.profil);
-            try {
-              localStorage.setItem(window.dapatkanKunciStoran('profilSekolahCache'), JSON.stringify(window.profilSekolah));
-            } catch (_) {}
           }
 
           const sebabDariSheet = Array.isArray(result.data.sebab_list) ? result.data.sebab_list.filter(Boolean) : [];
@@ -4706,9 +4828,8 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       }, 250);
     }
 
-   async function segerakSemuaDataCloud(manual = false) {
-      if (!SCRIPT_URL || window.kodUnikSekolahAktif === 'BELUM_DISET') {
-        await fetchProfilDanRujukanSekolah(null);
+  async function segerakSemuaDataCloud(manual = false) {
+      if (!SCRIPT_URL || window.kodUnikSekolahAktif === 'BELUM_DISET' || !window.statusLesenDisahkan) {
         kemaskiniStatusSyncUI('unconfigured', 'Aktifkan Lesen');
         if (typeof window.bukaModalSetupSekolah === 'function') window.bukaModalSetupSekolah();
         return;
@@ -4719,24 +4840,16 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       kemaskiniStatusSyncUI('loading', 'Menyemak Lesen...');
 
       try {
-        // 0. WAJIB SEMAK STATUS LESEN DI PELAYAN KAWALAN PEMBANGUN SETIAP KALI LAMAN DIBUKA / DISEGERAK
+        // Semak semula status aktif lesen di pelayan pembangun sekiranya pengguna menekan butang tarik semula (manual sync)
         if (!window._lesenBaruDisahkanSesiIni) {
           const semakan = await window.semakLesenIkutScriptId(window.kodUnikSekolahAktif);
           if (semakan.sah && semakan.lesen) {
-            window.statusLesenDisahkan = true;
             window.lesenSekolahAktif = { ...semakan.lesen, disahkanPada: Date.now() };
-            try {
-              localStorage.setItem(window.dapatkanKunciStoran('lesenSahCache'), JSON.stringify(window.lesenSekolahAktif));
-            } catch (_) {}
             window.kemaskiniPaparanProfilSekolah();
             window.kemaskiniVisualStatusLesenModal();
           } else if (semakan.ditolakServer) {
             hideLoading();
             window.kunciSistemKeranaLesen(semakan.mesej);
-            return;
-          } else if (!window.statusLesenDisahkan) {
-            hideLoading();
-            window.kunciSistemKeranaLesen('Gagal mengesahkan lesen sekolah. Sila pastikan peranti bersambung ke internet.');
             return;
           }
         }
@@ -4744,7 +4857,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
 
         kemaskiniStatusSyncUI('loading', 'Menarik Google Sheet...');
 
-        // 1. Tarik semua data menerusi satu SCRIPT_URL tunggal secara serentak
+        // 1. Tarik semua data menerusi satu SCRIPT_URL tunggal secara langsung dari Google Sheet
         const [resRead, resF1, resF2, resProfil] = await Promise.allSettled([
           tarikJsonGoogleSheet('read'),
           tarikJsonGoogleSheet('readFasa1'),
@@ -4773,10 +4886,10 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
 
         if (okRead && okF1 && okF2) {
           kemaskiniStatusSyncUI('success', 'Lesen & Data Aktif');
-          if (manual) showToast('Lesen sah & data terkini berjaya ditarik dari Google Sheet!', 'success');
+          if (manual) showToast('Lesen sah & data terkini berjaya ditarik terus dari Google Sheet!', 'success');
         } else if (okProfil || okRead || okF1 || okF2) {
           kemaskiniStatusSyncUI('success', 'Lesen Aktif');
-          if (manual) showToast('Data berjaya disegerak dari Google Sheet.', 'success');
+          if (manual) showToast('Data berjaya disegerak terus dari Google Sheet.', 'success');
         } else {
           kemaskiniStatusSyncUI('error', 'Cuba Tarik Semula');
           showToast('Sambungan Google Sheet perlahan/disekat profil. Klik butang di penjuru kanan atas untuk cuba semula.', 'error');
@@ -4790,7 +4903,7 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
     }
 
     async function initApp() {
-      // 1. Sediakan kawalan tarikh, penapis tahun/bulan & enjin paparan PKA serta-merta (0ms)
+      // 1. Sediakan kawalan tarikh, penapis tahun/bulan & enjin paparan PKA
       const yearSelect = document.getElementById('filter-tahun');
       const deleteYearSelect = document.getElementById('delete-filter-tahun');
       
@@ -4818,41 +4931,22 @@ function kiraJulatMinitSebenarSlotInduk(namaKelas, hariStr, slotIdx, adaSebarang
       if (bulanSelect) bulanSelect.value = new Date().getMonth() + 1;
 
       setupDateInput();
-      if (typeof window.kemaskiniPaparanProfilSekolah === 'function') {
-        window.kemaskiniPaparanProfilSekolah();
-      }
       if (typeof window.inisialisasiSambunganSekolah === 'function') {
         window.inisialisasiSambunganSekolah();
+      }
+      if (typeof window.kemaskiniPaparanProfilSekolah === 'function') {
+        window.kemaskiniPaparanProfilSekolah();
       }
       if (typeof window.pasangPenyelarasPaparanPKAFasa2 === 'function') {
         window.pasangPenyelarasPaparanPKAFasa2();
       }
 
-      // 2. Hanya muatkan memori tempatan jika lesen pernah disahkan pada peranti ini
-      if (window.statusLesenDisahkan) {
-        muatLocalState();
-      }
+      // 2. Sediakan paparan kosong neutral (TIADA data dimuatkan daripada pelayar)
+      muatLocalState();
+      kemaskiniStatusSyncUI('unconfigured', 'Aktifkan Lesen');
 
-      // 3. Jika tiada pautan sekolah (?id=...), terus kunci skrin dengan Tetingkap Pengaktifan Lesen
-      if (!SCRIPT_URL) {
-        window.bukaModalSetupSekolah();
-        return;
-      }
-
-      // 4. Jika dibuka melalui Pautan Khas ?id=... pada peranti baharu (guru / TV Live), sahkan lesen & tarik data secara automatik
-      const perantiBaruDenganLink = Boolean(SCRIPT_URL && !window.statusLesenDisahkan);
-      if (perantiBaruDenganLink) {
-        showLoading('Mengesahkan Lesen Rasmi & Memuatkan Data Sekolah...');
-      }
-
-      await segerakSemuaDataCloud(false);
-
-      if (perantiBaruDenganLink) {
-        hideLoading();
-        if (window.statusLesenDisahkan) {
-          muatLocalState();
-        }
-      }
+      // 3. WAJIB kunci skrin setiap kali dibuka / di-refresh sehingga Kod Lesen Rasmi dimasukkan
+      window.bukaModalSetupSekolah();
     }
 
     // KOD BAHARU: Enjin Pelukis Jadual Fasa 2 (Induk, Kelas & Guru) Dengan Penyelarasan Masa PKA (15m PKA + 15m Rehat vs 30m Rehat)
@@ -6769,26 +6863,27 @@ window.loncatKeHariSekolahAktif = function(tarikhAsal) {
       }
     }
 
-    async function loadJadualInduk(utamakanLiveSheet = true) {
+   async function loadJadualInduk(utamakanLiveSheet = true) {
+      if (!window.statusLesenDisahkan || !SCRIPT_URL) return false;
+
       // 1. KEUTAMAAN MUTLAK: Baca terus dari tab Google Sheet 'Jadual Induk' menerusi Apps Script
-      if (utamakanLiveSheet && SCRIPT_URL) {
+      if (utamakanLiveSheet) {
         try {
           const resSheet = await tarikJsonGoogleSheet('readJadualInduk');
           if (resSheet && resSheet.status === 'berjaya' && Array.isArray(resSheet.data)) {
             const dataBersih = normalisasiRekodJadualInduk(resSheet.data);
             if (dataBersih.length > 0) {
               jadualInduk = dataBersih;
-              try { localStorage.setItem(window.dapatkanKunciStoran ? window.dapatkanKunciStoran('jadualIndukAutoCache') : 'jadualIndukAutoCache', JSON.stringify(dataBersih)); } catch (_) {}
               selaraskanSenaraiGuruTab1();
               return true;
             }
           }
         } catch (err) {
-          console.warn('Bacaan terus readJadualInduk tertangguh, semak memori tempatan:', err);
+          console.warn('Bacaan terus readJadualInduk tertangguh, semak jadual sesi semasa:', err);
         }
       }
 
-      // 2. SANDARAN KEDUA: Bina terus daripada jadual Fasa 2 dalam aplikasi
+      // 2. SANDARAN SESI SEMASA SAHAJA: Bina daripada jadual Fasa 2 yang baru ditarik dari Google Sheet (Tanpa localStorage)
       if (typeof kemaskiniMemoriJadualIndukTempatan === 'function' && Object.keys(f2_jadualSediaAda || {}).length > 0) {
         const hasilTempatan = kemaskiniMemoriJadualIndukTempatan();
         if (hasilTempatan && hasilTempatan.rekodMemori.length > 0) {
@@ -6796,20 +6891,6 @@ window.loncatKeHariSekolahAktif = function(tarikhAsal) {
           return true;
         }
       }
-
-      // 3. SANDARAN KETIGA: Guna cache tempatan sekolah semasa sahaja (Tiada lagi pautan CSV SK Ulu Pelagus)
-      try {
-        const kunciCache = window.dapatkanKunciStoran ? window.dapatkanKunciStoran('jadualIndukAutoCache') : 'jadualIndukAutoCache';
-        const cacheLokal = localStorage.getItem(kunciCache);
-        if (cacheLokal) {
-          const parsedCache = normalisasiRekodJadualInduk(JSON.parse(cacheLokal));
-          if (parsedCache.length > 0) {
-            jadualInduk = parsedCache;
-            selaraskanSenaraiGuruTab1();
-            return true;
-          }
-        }
-      } catch (_) {}
 
       selaraskanSenaraiGuruTab1();
       return false;
@@ -7381,9 +7462,7 @@ return `
         btnSub2.className = 'flex-1 py-3.5 px-4 text-xs md:text-sm font-black rounded-xl transition-all shadow-md bg-gradient-to-r from-emerald-600 to-teal-600 text-white flex items-center justify-center gap-2';
       }
 
-if (!abaikanSimpan) {
-        localStorage.setItem(window.dapatkanKunciStoran('subTabAnalisisAktif'), String(window.subTabAnalisisAktif));
-      }      if (typeof renderAnalisisJadualPenuh === 'function') {
+if (typeof renderAnalisisJadualPenuh === 'function') {
         renderAnalisisJadualPenuh();
       }
     }
@@ -8896,212 +8975,21 @@ let selObj = null;
         renderSubjekFasa1();
     }
 
-    // KOD BAHARU: Penyimpanan Memori Web (Sokong Matriks Penuh, Jadual Fasa 2 & Dasbod Kesihatan)
+    // KOD BAHARU: Kemas Kini Sesi RAM Semasa Sahaja (100% Bebas Simpanan Data Sekolah Dalam Pelayar Chrome)
     function simpanLocalState() {
-        const getStateVal = (id) => document.getElementById(id) ? document.getElementById(id).value : '';
-        const state = {
-            f1_waktu: {
-                mula: getStateVal('waktu-mula-sekolah') || '07:30',
-                perhimpunanTamat: getStateVal('waktu-perhimpunan-tamat') || '08:00',
-                rehatMula: getStateVal('waktu-rehat-mula') || '10:00',
-                rehatTamat: getStateVal('waktu-rehat-tamat') || '10:15',
-                rehatJumMula: getStateVal('waktu-rehat-jum-mula') || '10:00',
-                rehatJumTamat: getStateVal('waktu-rehat-jum-tamat') || '10:15',
-                
-                isn_t1: getStateVal('waktu-isn-t1') || '13:15', isn_t2: getStateVal('waktu-isn-t2') || '13:15', isn_t3: getStateVal('waktu-isn-t3') || '13:15',
-                sel_t1: getStateVal('waktu-sel-t1') || '12:45', sel_t2: getStateVal('waktu-sel-t2') || '13:15', sel_t3: getStateVal('waktu-sel-t3') || '13:15',
-                rab_t1: getStateVal('waktu-rab-t1') || '12:45', rab_t2: getStateVal('waktu-rab-t2') || '13:15', rab_t3: getStateVal('waktu-rab-t3') || '13:15',
-                kha_t1: getStateVal('waktu-kha-t1') || '12:45', kha_t2: getStateVal('waktu-kha-t2') || '13:15', kha_t3: getStateVal('waktu-kha-t3') || '13:15',
-                jum_t1: getStateVal('waktu-jum-t1') || '10:30', jum_t2: getStateVal('waktu-jum-t2') || '10:30', jum_t3: getStateVal('waktu-jum-t3') || '10:30',
-
-                isn_t4: getStateVal('waktu-isn-t4') || '13:15', isn_t5: getStateVal('waktu-isn-t5') || '13:15', isn_t6: getStateVal('waktu-isn-t6') || '13:15',
-                sel_t4: getStateVal('waktu-sel-t4') || '13:15', sel_t5: getStateVal('waktu-sel-t5') || '13:15', sel_t6: getStateVal('waktu-sel-t6') || '13:15',
-                rab_t4: getStateVal('waktu-rab-t4') || '13:15', rab_t5: getStateVal('waktu-rab-t5') || '13:15', rab_t6: getStateVal('waktu-rab-t6') || '13:15',
-                kha_t4: getStateVal('waktu-kha-t4') || '13:15', kha_t5: getStateVal('waktu-kha-t5') || '13:15', kha_t6: getStateVal('waktu-kha-t6') || '13:15',
-                jum_t4: getStateVal('waktu-jum-t4') || '10:30', jum_t5: getStateVal('waktu-jum-t5') || '10:30', jum_t6: getStateVal('waktu-jum-t6') || '10:30'
-            },
-          f1_tasmik: {
-                jenis: (typeof window.dapatkanJenisModTasmik === 'function') ? window.dapatkanJenisModTasmik() : 'HUJUNG',
-                isnin: document.getElementById('tasmik-isnin').checked, selasa: document.getElementById('tasmik-selasa').checked,
-                rabu: document.getElementById('tasmik-rabu').checked, khamis: document.getElementById('tasmik-khamis').checked, jumaat: document.getElementById('tasmik-jumaat').checked
-            },
-           f1_pj: {
-                isnin: document.getElementById('pj-isnin') ? document.getElementById('pj-isnin').checked : false,
-                selasa: document.getElementById('pj-selasa') ? document.getElementById('pj-selasa').checked : true,
-                rabu: document.getElementById('pj-rabu') ? document.getElementById('pj-rabu').checked : true,
-                khamis: document.getElementById('pj-khamis') ? document.getElementById('pj-khamis').checked : true,
-                jumaat: document.getElementById('pj-jumaat') ? document.getElementById('pj-jumaat').checked : false
-            },
-            f1_pka: {
-                t1: document.getElementById('pka-t1') ? document.getElementById('pka-t1').checked : false,
-                t2: document.getElementById('pka-t2') ? document.getElementById('pka-t2').checked : false,
-                t3: document.getElementById('pka-t3') ? document.getElementById('pka-t3').checked : false,
-                t4: document.getElementById('pka-t4') ? document.getElementById('pka-t4').checked : false,
-                t5: document.getElementById('pka-t5') ? document.getElementById('pka-t5').checked : false,
-                t6: document.getElementById('pka-t6') ? document.getElementById('pka-t6').checked : false,
-                isnin: document.getElementById('pka-hari-isnin') ? document.getElementById('pka-hari-isnin').checked : true,
-                selasa: document.getElementById('pka-hari-selasa') ? document.getElementById('pka-hari-selasa').checked : true,
-                rabu: document.getElementById('pka-hari-rabu') ? document.getElementById('pka-hari-rabu').checked : false,
-                khamis: document.getElementById('pka-hari-khamis') ? document.getElementById('pka-hari-khamis').checked : true,
-                jumaat: document.getElementById('pka-hari-jumaat') ? document.getElementById('pka-hari-jumaat').checked : true
-            },
-           f1_kumpulanHari: (typeof window.dapatkanKumpulanHari === 'function') ? window.dapatkanKumpulanHari() : 'B',
-            f1_perhimpunan: document.getElementById('tetapan-perhimpunan').value,
-            f1_rehat: {
-                isnin: document.getElementById('rehat-isnin').checked, selasa: document.getElementById('rehat-selasa').checked,
-                rabu: document.getElementById('rehat-rabu').checked, khamis: document.getElementById('rehat-khamis').checked, jumaat: document.getElementById('rehat-jumaat').checked,
-                rehatPKA: (typeof window.dapatkanTempohRehatPKA === 'function') ? window.dapatkanTempohRehatPKA() : 15
-            },
-           f1_hadBeban: {
-                gb: parseInt(document.getElementById('max-gb').value) || 7, pk: parseInt(document.getElementById('max-pk').value) || 12, gab: parseInt(document.getElementById('max-gab').value) || 30
-            },
-            f1_kelas: senaraiKelasFasa1,
-            f1_subjekT1: arraySubjekTahap1, f1_subjekT2: arraySubjekTahap2, f1_subjekT3: arraySubjekTahap3,
-            f1_subjekT4: arraySubjekTahap4, f1_subjekT5: arraySubjekTahap5, f1_subjekT6: arraySubjekTahap6,
-            f2_guru: f2_senaraiGuruPenuh,
-            f2_jadual: f2_jadualSediaAda,
-            f2_kelas: f2_senaraiKelasUnik,
-            profil_sekolah: window.profilSekolah || null,
-            analisis_subtab: window.subTabAnalisisAktif || 1,
-            f2_analisis_kekal: (typeof binaDataAnalisisJadual === 'function') ? binaDataAnalisisJadual() : (window.dataAnalisisJadualKekal || null)
-        };
-        localStorage.setItem(window.dapatkanKunciStoran('sistemJadualData'), JSON.stringify(state));
+        window.dataAnalisisJadualKekal = (typeof binaDataAnalisisJadual === 'function')
+            ? binaDataAnalisisJadual()
+            : (window.dataAnalisisJadualKekal || null);
         if (typeof renderAnalisisJadualPenuh === 'function') renderAnalisisJadualPenuh();
     }
 
     function muatLocalState() {
-        try {
-            const savedData = localStorage.getItem(window.dapatkanKunciStoran('sistemJadualData'));
-            if (savedData) {
-                const state = JSON.parse(savedData);
-                if (state.profil_sekolah && typeof window.kemaskiniPaparanProfilSekolah === 'function') {
-                    const pr = state.profil_sekolah;
-                    window.kemaskiniPaparanProfilSekolah({
-                        namaRingkas: pr.namaRingkas,
-                        namaPenuh: pr.namaPenuh,
-                        logoUrl: pr.logoUrl,
-                        pkNama: pr.pkKurikulum ? pr.pkKurikulum.nama : pr.pkNama,
-                        pkJawatan: pr.pkKurikulum ? pr.pkKurikulum.jabatan : pr.pkJawatan,
-                        gbNama: pr.guruBesar ? pr.guruBesar.nama : pr.gbNama,
-                        gbJawatan: pr.guruBesar ? pr.guruBesar.jabatan : pr.gbJawatan
-                    });
-                }
-                const setVal = (id, val) => { if(document.getElementById(id) && val) document.getElementById(id).value = val; };
-                
-                if(state.f1_waktu) {
-                    setVal('waktu-mula-sekolah', state.f1_waktu.mula);
-                    if (state.f1_waktu.perhimpunanTamat) setVal('waktu-perhimpunan-tamat', state.f1_waktu.perhimpunanTamat);
-                    setVal('waktu-rehat-mula', state.f1_waktu.rehatMula); setVal('waktu-rehat-tamat', state.f1_waktu.rehatTamat);
-                    setVal('waktu-rehat-jum-mula', state.f1_waktu.rehatJumMula); setVal('waktu-rehat-jum-tamat', state.f1_waktu.rehatJumTamat);
-                    
-                    setVal('waktu-isn-t1', state.f1_waktu.isn_t1); setVal('waktu-isn-t2', state.f1_waktu.isn_t2); setVal('waktu-isn-t3', state.f1_waktu.isn_t3);
-                    setVal('waktu-sel-t1', state.f1_waktu.sel_t1); setVal('waktu-sel-t2', state.f1_waktu.sel_t2); setVal('waktu-sel-t3', state.f1_waktu.sel_t3);
-                    setVal('waktu-rab-t1', state.f1_waktu.rab_t1); setVal('waktu-rab-t2', state.f1_waktu.rab_t2); setVal('waktu-rab-t3', state.f1_waktu.rab_t3);
-                    setVal('waktu-kha-t1', state.f1_waktu.kha_t1); setVal('waktu-kha-t2', state.f1_waktu.kha_t2); setVal('waktu-kha-t3', state.f1_waktu.kha_t3);
-                    setVal('waktu-jum-t1', state.f1_waktu.jum_t1); setVal('waktu-jum-t2', state.f1_waktu.jum_t2); setVal('waktu-jum-t3', state.f1_waktu.jum_t3);
-
-                    setVal('waktu-isn-t4', state.f1_waktu.isn_t4); setVal('waktu-isn-t5', state.f1_waktu.isn_t5); setVal('waktu-isn-t6', state.f1_waktu.isn_t6);
-                    setVal('waktu-sel-t4', state.f1_waktu.sel_t4); setVal('waktu-sel-t5', state.f1_waktu.sel_t5); setVal('waktu-sel-t6', state.f1_waktu.sel_t6);
-                    setVal('waktu-rab-t4', state.f1_waktu.rab_t4); setVal('waktu-rab-t5', state.f1_waktu.rab_t5); setVal('waktu-rab-t6', state.f1_waktu.rab_t6);
-                    setVal('waktu-kha-t4', state.f1_waktu.kha_t4); setVal('waktu-kha-t5', state.f1_waktu.kha_t5); setVal('waktu-kha-t6', state.f1_waktu.kha_t6);
-                    setVal('waktu-jum-t4', state.f1_waktu.jum_t4); setVal('waktu-jum-t5', state.f1_waktu.jum_t5); setVal('waktu-jum-t6', state.f1_waktu.jum_t6);
-                }
-                
-               if(state.f1_tasmik && document.getElementById('tasmik-isnin')) {
-                    document.getElementById('tasmik-isnin').checked = state.f1_tasmik.isnin; document.getElementById('tasmik-selasa').checked = state.f1_tasmik.selasa;
-                    document.getElementById('tasmik-rabu').checked = state.f1_tasmik.rabu; document.getElementById('tasmik-khamis').checked = state.f1_tasmik.khamis;
-                    document.getElementById('tasmik-jumaat').checked = state.f1_tasmik.jumaat;
-                    if (typeof window.pilihJenisModTasmik === 'function') {
-                        window.pilihJenisModTasmik(state.f1_tasmik.jenis || 'HUJUNG', true);
-                    }
-                    hadkanTasmik(true);
-                }
-
-                if(state.f1_pj && document.getElementById('pj-isnin')) {
-                    document.getElementById('pj-isnin').checked = state.f1_pj.isnin; document.getElementById('pj-selasa').checked = state.f1_pj.selasa;
-                    document.getElementById('pj-rabu').checked = state.f1_pj.rabu; document.getElementById('pj-khamis').checked = state.f1_pj.khamis;
-                    document.getElementById('pj-jumaat').checked = state.f1_pj.jumaat;
-                    if(typeof kawalPilihanPJ === 'function') kawalPilihanPJ();
-                }
-
-                if(state.f1_pka && document.getElementById('pka-t1')) {
-                    ['t1','t2','t3','t4','t5','t6'].forEach(k => {
-                        if (document.getElementById('pka-' + k)) document.getElementById('pka-' + k).checked = !!state.f1_pka[k];
-                    });
-                    ['isnin','selasa','rabu','khamis','jumaat'].forEach(h => {
-                        if (document.getElementById('pka-hari-' + h) && state.f1_pka[h] !== undefined) {
-                            document.getElementById('pka-hari-' + h).checked = !!state.f1_pka[h];
-                        }
-                    });
-                }
-
-               if (typeof window.pilihKumpulanHari === 'function') {
-                    window.pilihKumpulanHari(state.f1_kumpulanHari || 'B', true);
-                }
-
-                if(state.f1_perhimpunan && document.getElementById('tetapan-perhimpunan')) {
-                    document.getElementById('tetapan-perhimpunan').value = state.f1_perhimpunan;
-                    if (state.f1_rehat) {
-                        document.getElementById('rehat-isnin').checked = state.f1_rehat.isnin; document.getElementById('rehat-selasa').checked = state.f1_rehat.selasa;
-                        document.getElementById('rehat-rabu').checked = state.f1_rehat.rabu; document.getElementById('rehat-khamis').checked = state.f1_rehat.khamis;
-                        document.getElementById('rehat-jumaat').checked = state.f1_rehat.jumaat;
-                        if (typeof window.pilihTempohRehatPKA === 'function') {
-                            window.pilihTempohRehatPKA(state.f1_rehat.rehatPKA || 15, true);
-                        }
-                    }
-                }
-
-               if(state.f1_hadBeban && document.getElementById('max-gb')) {
-                    hadBebanJawatan = state.f1_hadBeban;
-                    document.getElementById('max-gb').value = hadBebanJawatan.gb; document.getElementById('max-pk').value = hadBebanJawatan.pk; document.getElementById('max-gab').value = hadBebanJawatan.gab;
-                }
-
-                if (Array.isArray(state.f1_kelas) && state.f1_kelas.length > 0) {
-                    senaraiKelasFasa1 = window.nyahDuplikasiDanSusunKelasFasa1(state.f1_kelas);
-                }
-
-                if(state.f1_subjekT1 && state.f1_subjekT2) {
-                    arraySubjekTahap1 = state.f1_subjekT1; arraySubjekTahap2 = state.f1_subjekT2;
-                    if (state.f1_subjekT3) arraySubjekTahap3 = state.f1_subjekT3;
-                    if (state.f1_subjekT4) arraySubjekTahap4 = state.f1_subjekT4;
-                    if (state.f1_subjekT5) arraySubjekTahap5 = state.f1_subjekT5;
-                    if (state.f1_subjekT6) arraySubjekTahap6 = state.f1_subjekT6;
-                }
-
-                if(state.f2_guru && state.f2_guru.length > 0) {
-                    f2_senaraiGuruPenuh = state.f2_guru;
-                    if (typeof window.segerakkanTugasGuruDenganFasa1 === 'function') {
-                        window.segerakkanTugasGuruDenganFasa1(false);
-                    }
-                    renderGridGuru();
-                }
-
-                if(state.f2_jadual && state.f2_kelas && state.f2_kelas.length > 0) {
-                    f2_jadualSediaAda = state.f2_jadual;
-                    f2_senaraiKelasUnik = window.susunSenaraiKelasMengikutFasa1(state.f2_kelas);
-                    document.getElementById('f2-hasil-jadual').classList.remove('hidden');
-                    setTimeout(() => {
-                        jalankanHealthCheck(true);
-                        renderJadualUI();
-                        if (typeof renderAnalisisJadualPenuh === 'function') renderAnalisisJadualPenuh();
-                    }, 100);
-                }
-                if (state.f2_analisis_kekal) {
-                    window.dataAnalisisJadualKekal = state.f2_analisis_kekal;
-                }
-               const subTabTersimpan = parseInt(localStorage.getItem(window.dapatkanKunciStoran('subTabAnalisisAktif')) || state.analisis_subtab || '1', 10);
-                window.subTabAnalisisAktif = (subTabTersimpan === 2) ? 2 : 1;
-            }
-        } catch (err) {
-            console.warn("Memori tempatan versi lama dibersihkan secara automatik:", err);
-            localStorage.removeItem(window.dapatkanKunciStoran('sistemJadualData'));
-        }
-        if(typeof renderKadboardKelasFasa1 === 'function') renderKadboardKelasFasa1();
-        renderSubjekFasa1(); 
-        if(typeof kawalInputRehat === 'function') kawalInputRehat(true);
-        if(typeof selaraskanMatriksDanSubjekPKA === 'function') selaraskanMatriksDanSubjekPKA(true);
-        if(typeof tukarSubTabAnalisis === 'function') tukarSubTabAnalisis(window.subTabAnalisisAktif || 1, true);
-        if(typeof renderAnalisisJadualPenuh === 'function') renderAnalisisJadualPenuh();
+        if (typeof renderKadboardKelasFasa1 === 'function') renderKadboardKelasFasa1();
+        renderSubjekFasa1();
+        if (typeof kawalInputRehat === 'function') kawalInputRehat(true);
+        if (typeof selaraskanMatriksDanSubjekPKA === 'function') selaraskanMatriksDanSubjekPKA(true);
+        if (typeof tukarSubTabAnalisis === 'function') tukarSubTabAnalisis(window.subTabAnalisisAktif || 1, true);
+        if (typeof renderAnalisisJadualPenuh === 'function') renderAnalisisJadualPenuh();
     }
 
 
